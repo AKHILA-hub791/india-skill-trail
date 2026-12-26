@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Lesson content lives in `src/data/places.ts` and unlock rules in `src/lib/progress.ts` (pure, tested in `src/test/`); components only render them. Why: adding a place or changing a rule never touches UI code.
+- `src/data/india-map.json` is pre-projected SVG path data (official state boundaries); pin positions for places are stored in it, in the same coordinate space. Why: no map library or projection runs in the browser.

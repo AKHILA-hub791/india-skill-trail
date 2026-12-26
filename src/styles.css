@@ -72,42 +72,63 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-locked: var(--locked);
+  --color-locked-foreground: var(--locked-foreground);
+  --color-sea: var(--sea);
+  --color-land: var(--land);
+  --color-land-open: var(--land-open);
+  --color-land-done: var(--land-done);
+  --color-land-border: var(--land-border);
+  --color-panel-header: var(--panel-header);
+  --font-display: "Rozha One", Georgia, serif;
+  --font-sans: "Hind", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  /* Illustrated expedition map: warm paper, indigo ink, vermilion and marigold. */
+  --radius: 0.75rem;
+  --background: oklch(0.955 0.025 85);
+  --foreground: oklch(0.26 0.06 268);
+  --card: oklch(0.985 0.015 88);
+  --card-foreground: oklch(0.26 0.06 268);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --primary: oklch(0.57 0.2 32);
+  --primary-foreground: oklch(0.99 0.01 88);
+  --secondary: oklch(0.92 0.04 85);
+  --secondary-foreground: oklch(0.26 0.06 268);
+  --muted: oklch(0.925 0.03 85);
+  --muted-foreground: oklch(0.47 0.04 268);
+  --accent: oklch(0.89 0.09 85);
+  --accent-foreground: oklch(0.26 0.06 268);
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: oklch(0.99 0.01 88);
+  --border: oklch(0.85 0.04 80);
+  --input: oklch(0.85 0.04 80);
+  --ring: oklch(0.57 0.2 32);
+  --success: oklch(0.55 0.12 160);
+  --locked: oklch(0.8 0.03 80);
+  --locked-foreground: oklch(0.42 0.03 268);
+  --sea: oklch(0.88 0.045 205);
+  --land: oklch(0.95 0.035 88);
+  --land-open: oklch(0.86 0.12 80);
+  --land-done: oklch(0.84 0.08 160);
+  --land-border: oklch(0.6 0.05 60);
+  --panel-header: oklch(0.93 0.05 85);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
@@ -154,5 +175,40 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+.map-land {
+  filter: drop-shadow(0 3px 0 color-mix(in oklab, var(--land-border) 45%, transparent));
+}
+
+.map-label {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.map-land path,
+svg [role="button"] circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes pin-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pin-pulse {
+    animation: pin-pulse 1.6s ease-out infinite;
   }
 }

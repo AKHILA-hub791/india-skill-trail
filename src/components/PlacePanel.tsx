@@ -1,0 +1,189 @@
+import { useEffect, useState } from "react";
+import { ArrowRight, Check, ChefHat, Languages, Sprout, Music, Swords, type LucideIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { Lesson, Place } from "@/data/places";
+import { SKILL_KEYS, type SkillKey } from "@/lib/progress";
+import { cn } from "@/lib/utils";
+
+const SKILL_META: Record<SkillKey, { label: string; icon: LucideIcon; pointsLabel: string }> = {
+  cooking: { label: "Cooking", icon: ChefHat, pointsLabel: "How it's made" },
+  language: { label: "Language", icon: Languages, pointsLabel: "Say it out loud" },
+  farming: { label: "Farming", icon: Sprout, pointsLabel: "How it's grown" },
+  dance: { label: "Dance", icon: Music, pointsLabel: "Try the moves" },
+  fighting: { label: "Fighting", icon: Swords, pointsLabel: "First training steps" },
+};
+
+type Props = {
+  place: Place | null;
+  level: number;
+  learned: SkillKey[];
+  nextPlaceName: string | null;
+  isLastPlace: boolean;
+  onLearn: (skill: SkillKey) => void;
+  onNext: () => void;
+  onClose: () => void;
+};
+
+export function PlacePanel({ place, level, learned, nextPlaceName, isLastPlace, onLearn, onNext, onClose }: Props) {
+  const [active, setActive] = useState<SkillKey>("cooking");
+
+  useEffect(() => {
+    if (!place) return;
+    setActive(SKILL_KEYS.find((key) => !learned.includes(key)) ?? "cooking");
+    // Only when another place opens; stay on the lesson the traveller is reading otherwise.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place?.id]);
+
+  const complete = SKILL_KEYS.every((key) => learned.includes(key));
+
+  return (
+    <Sheet open={place !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
+        {place && (
+          <>
+            <SheetHeader className="bg-panel-header px-6 pb-5 pt-8 text-left">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                Level {level} · {learned.length}/5 skills
+              </p>
+              <SheetTitle className="font-display text-4xl font-normal leading-tight">{place.name}</SheetTitle>
+              <SheetDescription className="text-base text-muted-foreground">{place.tagline}</SheetDescription>
+            </SheetHeader>
+
+            <div role="tablist" aria-label="Skills" className="grid grid-cols-5 border-y bg-card">
+              {SKILL_KEYS.map((key) => {
+                const meta = SKILL_META[key];
+                const Icon = meta.icon;
+                const done = learned.includes(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active === key}
+                    onClick={() => setActive(key)}
+                    className={cn(
+                      "relative flex flex-col items-center gap-1 border-b-2 border-transparent px-1 py-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
+                      active === key && "border-primary text-foreground",
+                    )}
+                  >
+                    <span className="relative">
+                      <Icon className="size-5" />
+                      {done && (
+                        <span className="absolute -right-2.5 -top-1.5 grid size-4 place-items-center rounded-full bg-success text-primary-foreground">
+                          <Check className="size-3" strokeWidth={3} />
+                        </span>
+                      )}
+                    </span>
+                    {meta.label}
+                    {done && <span className="sr-only">(learned)</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            <LessonView
+              key={`${place.id}-${active}`}
+              lesson={place.skills[active]}
+              pointsLabel={SKILL_META[active].pointsLabel}
+              done={learned.includes(active)}
+              onCorrect={() => onLearn(active)}
+            />
+
+            {complete && (
+              <div className="mx-6 mb-8 rounded-xl border border-success/40 bg-success/10 p-5">
+                <p className="font-display text-2xl">{place.name} complete!</p>
+                {isLastPlace ? (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    You have travelled the whole trail and learned every skill on it.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      The road to {nextPlaceName} is now open.
+                    </p>
+                    <Button className="mt-4" onClick={onNext}>
+                      Travel to {nextPlaceName}
+                      <ArrowRight className="size-4" />
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function LessonView({
+  lesson,
+  pointsLabel,
+  done,
+  onCorrect,
+}: {
+  lesson: Lesson;
+  pointsLabel: string;
+  done: boolean;
+  onCorrect: () => void;
+}) {
+  const [wrong, setWrong] = useState<number[]>([]);
+
+  return (
+    <div role="tabpanel" className="space-y-6 px-6 py-6">
+      <div>
+        <h3 className="font-display text-2xl">{lesson.title}</h3>
+        <p className="mt-2 leading-relaxed text-foreground/85">{lesson.intro}</p>
+      </div>
+
+      <div>
+        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{pointsLabel}</h4>
+        <ol className="mt-3 space-y-3">
+          {lesson.points.map((point, index) => (
+            <li key={point} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+              <span className="grid size-6 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+                {index + 1}
+              </span>
+              <span className="leading-relaxed">{point}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="rounded-xl border bg-card p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Quick check</h4>
+        <p className="mt-2 font-medium">{lesson.quiz.question}</p>
+        <div className="mt-3 grid gap-2">
+          {lesson.quiz.options.map((option, index) => {
+            const isAnswer = index === lesson.quiz.answer;
+            const showCorrect = done && isAnswer;
+            const showWrong = wrong.includes(index);
+            return (
+              <button
+                key={option}
+                type="button"
+                disabled={done || showWrong}
+                onClick={() => (isAnswer ? onCorrect() : setWrong((prev) => [...prev, index]))}
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-left text-sm transition-colors",
+                  !done && !showWrong && "hover:border-primary hover:bg-accent/50",
+                  showCorrect && "border-success bg-success/15 font-medium",
+                  showWrong && "border-destructive/40 text-muted-foreground line-through",
+                  done && !isAnswer && "opacity-60",
+                )}
+              >
+                {option}
+                {showCorrect && <Check className="size-4 shrink-0 text-success" />}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 min-h-5 text-sm text-muted-foreground" aria-live="polite">
+          {done ? "Skill learned." : wrong.length > 0 ? "Not quite — read the lesson again and have another go." : ""}
+        </p>
+      </div>
+    </div>
+  );
+}
