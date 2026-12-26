@@ -99,6 +99,8 @@ export function base64ToBlob(base64: string, mimeType: string): Blob {
 const SARVAM_TTS_URL = "https://api.sarvam.ai/text-to-speech";
 /** Sarvam's per-request text limit. */
 const SARVAM_MAX_CHARS = 2500;
+/** Speaking speed: 1 is Sarvam's normal pace, lower is slower. Slowed so learners can follow each word. */
+const SPEECH_PACE = 0.75;
 
 const languageCodes = SPEECH_LANGUAGES.map((language) => language.code) as [string, ...string[]];
 
@@ -145,7 +147,7 @@ export const speakWithBulbul = createServerFn({ method: "POST" })
         language_code: data.languageCode,
         model: "bulbul:v3",
         speaker: "ishita",
-        pace: 1,
+        pace: SPEECH_PACE,
         output_audio_codec: "mp3",
         enable_preprocessing: true,
       }),
