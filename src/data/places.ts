@@ -17,7 +17,7 @@ export type Place = {
   skills: Record<SkillKey, Lesson>;
 };
 
-export const PLACES: Place[] = [
+const ALL_PLACES: Place[] = [
   {
     id: "kashmir",
     name: "Kashmir",
@@ -682,6 +682,779 @@ export const PLACES: Place[] = [
       },
     },
   },
+  {
+    id: "himachal-pradesh",
+    name: "Himachal Pradesh",
+    state: "Himachal Pradesh",
+    tagline: "Apple slopes, chain dances and archers in the hills.",
+    skills: {
+      cooking: {
+        title: "Madra",
+        intro:
+          "The star dish of the dham, a festive Himachali meal served on leaf plates. Chickpeas are simmered slowly in a thick yogurt gravy with ghee and whole spices — and no onion or garlic.",
+        points: [
+          "Soak chickpeas overnight and boil them until soft.",
+          "Heat ghee with cardamom, cloves and cinnamon, then stir in whisked yogurt on low heat, without stopping, so it does not split.",
+          "Add the chickpeas and cook until the ghee rises to the top.",
+        ],
+        quiz: {
+          question: "What is the gravy of madra made from?",
+          options: ["Tomato", "Yogurt", "Coconut milk"],
+          answer: 1,
+        },
+      },
+      language: {
+        title: "Pahari (Kangri)",
+        intro:
+          "'Pahari' means 'of the hills', and the speech changes from valley to valley — Kangri, Mandeali, Kullui and more. These hill languages were once written in a script called Takri.",
+        points: [
+          "Namaskar — Hello",
+          "Tusaan kiyaan aa? — How are you? (Kangri)",
+          "Dhanyavaad — Thank you",
+        ],
+        quiz: {
+          question: "Which old script was used for the Pahari languages?",
+          options: ["Takri", "Gurmukhi", "Grantha"],
+          answer: 0,
+        },
+      },
+      farming: {
+        title: "Apple Orchards",
+        intro:
+          "Apples changed the hills of Shimla and Kullu in the last century. The trees need a long, cold winter to rest — without enough chill they will not flower properly in spring.",
+        points: [
+          "Prune the bare trees in winter to open them up to light.",
+          "Protect the spring blossom — bees must be able to visit the flowers for fruit to set.",
+          "Pick by hand from late summer into autumn, twisting each apple so its stalk stays on.",
+        ],
+        quiz: {
+          question: "Why do apple trees need a cold winter?",
+          options: ["To kill the roots", "To make the fruit red", "To rest so they flower in spring"],
+          answer: 2,
+        },
+      },
+      dance: {
+        title: "Nati",
+        intro:
+          "The dance of every Himachali fair. Dancers link up in a long chain that curls around the ground, starting slow and gathering speed as the drums and pipes build.",
+        points: [
+          "Join the line and hold hands or link arms with the dancers beside you.",
+          "Step forward, close, step back and sway — everyone moves as one.",
+          "Follow the leader at the head of the chain as the tempo rises.",
+        ],
+        quiz: {
+          question: "How do nati dancers move?",
+          options: ["Alone in the centre", "In a linked chain", "In facing pairs with sticks"],
+          answer: 1,
+        },
+      },
+      fighting: {
+        title: "Thoda",
+        intro:
+          "A contest of archery played at the Baisakhi fairs. Two groups face each other with bows, dancing and taunting, and take turns shooting blunt arrows at their rivals' legs.",
+        points: [
+          "Learn to string and draw the wooden bow.",
+          "Aim only below the knee — a hit anywhere higher is a foul.",
+          "When you are the target, keep hopping and kicking your legs so the archer cannot fix an aim.",
+        ],
+        quiz: {
+          question: "Where must a thoda arrow hit?",
+          options: ["Below the knee", "On the shield", "On the chest"],
+          answer: 0,
+        },
+      },
+    },
+  },
+  {
+    id: "bihar",
+    name: "Bihar",
+    state: "Bihar",
+    tagline: "Coal-roasted litti, pond harvests and sword and shield.",
+    skills: {
+      cooking: {
+        title: "Litti Chokha",
+        intro:
+          "Balls of wheat dough filled with spiced sattu and roasted over coals, eaten with chokha — a smoky mash of roasted brinjal, tomato and potato.",
+        points: [
+          "Mix sattu with carom seeds, chopped garlic, green chilli, lemon and a little mustard oil.",
+          "Stuff the mix into balls of wheat dough and seal them well.",
+          "Roast over embers, turning often, then dip in ghee before eating.",
+        ],
+        quiz: {
+          question: "What is sattu?",
+          options: ["Rice flour", "Dried milk", "Roasted gram flour"],
+          answer: 2,
+        },
+      },
+      language: {
+        title: "Bhojpuri",
+        intro:
+          "Bhojpuri is spoken across western Bihar and has travelled far — to Mauritius, Fiji and the Caribbean — with people who left these plains long ago.",
+        points: [
+          "Pranaam — a respectful hello",
+          "Ka haal ba? — How are you?",
+          "Dhanyavaad — Thank you",
+        ],
+        quiz: {
+          question: "What does 'Ka haal ba?' mean?",
+          options: ["How are you?", "Where are you going?", "Thank you"],
+          answer: 0,
+        },
+      },
+      farming: {
+        title: "Makhana, the Pond Crop",
+        intro:
+          "Most of India's makhana (fox nut) comes from the ponds of Mithila in north Bihar. The plant floats like a water lily and drops its seeds to the pond bed.",
+        points: [
+          "Let the prickly plant spread across a shallow pond through the summer.",
+          "Dive or wade in and sweep the black seeds up from the mud at the bottom.",
+          "Dry the seeds, roast them and crack them while hot so the white puff pops out.",
+        ],
+        quiz: {
+          question: "Where is makhana grown?",
+          options: ["On hill terraces", "In ponds", "In sandy desert soil"],
+          answer: 1,
+        },
+      },
+      dance: {
+        title: "Jat-Jatin",
+        intro:
+          "A folk dance of Mithila performed on moonlit monsoon nights. Dancers pair up as the husband Jat and the wife Jatin and act out their quarrels and making up in song.",
+        points: [
+          "Pair up — one plays Jat, the other Jatin.",
+          "Sing your line of the story, then answer your partner's line.",
+          "Step and sway together between verses, acting out the teasing and the peace-making.",
+        ],
+        quiz: {
+          question: "Who are Jat and Jatin in the dance?",
+          options: ["Two rival kings", "A teacher and student", "A husband and wife"],
+          answer: 2,
+        },
+      },
+      fighting: {
+        title: "Pari-Khanda",
+        intro:
+          "A fighting art of sword and shield that takes its name from both: 'pari' is the shield and 'khanda' the sword. Its steps and stances live on in the Chhau dance.",
+        points: [
+          "Hold the shield forward and the sword back, ready to strike.",
+          "Drill the basic stances and the walks between them.",
+          "Practise attack and defence in pairs, shield meeting sword.",
+        ],
+        quiz: {
+          question: "What does 'pari' mean?",
+          options: ["Shield", "Spear", "Arrow"],
+          answer: 0,
+        },
+      },
+    },
+  },
+  {
+    id: "assam",
+    name: "Assam",
+    state: "Assam",
+    tagline: "Tea gardens, spring drums and river fish.",
+    skills: {
+      cooking: {
+        title: "Masor Tenga",
+        intro:
+          "A light, sour fish curry made to cool you down in the heat. 'Tenga' means sour — the tang comes from tomato, lemon or the elephant apple.",
+        points: [
+          "Rub fish pieces with turmeric and salt and fry them lightly in mustard oil.",
+          "Crackle fenugreek seeds in the oil, then add your souring fruit and water.",
+          "Simmer the fish briefly and finish with fresh coriander — keep the gravy thin.",
+        ],
+        quiz: {
+          question: "What does 'tenga' mean?",
+          options: ["Spicy", "Sour", "Sweet"],
+          answer: 1,
+        },
+      },
+      language: {
+        title: "Assamese",
+        intro:
+          "Assamese shares its script with Bengali, with a couple of letters of its own, and has a soft 'x' sound — a breathy 'kh' — that few other Indian languages use.",
+        points: [
+          "Nomoskar — Hello",
+          "Apuni kene ase? — How are you?",
+          "Dhonyobad — Thank you",
+        ],
+        quiz: {
+          question: "How do you ask 'How are you?' in Assamese?",
+          options: ["Kemiti achha?", "Sukhamano?", "Apuni kene ase?"],
+          answer: 2,
+        },
+      },
+      farming: {
+        title: "Tea",
+        intro:
+          "The Brahmaputra valley grows some of the strongest, maltiest tea in the world. The bushes are kept waist-high so the pickers can reach the fresh tips.",
+        points: [
+          "Pluck only the tender tip of each shoot: two leaves and a bud.",
+          "Prune the bushes in winter so they stay low and send out new shoots.",
+          "Rush the picked leaf to the factory the same day to be withered, rolled and dried.",
+        ],
+        quiz: {
+          question: "What does a tea picker pluck?",
+          options: ["Two leaves and a bud", "Only the flowers", "The whole branch"],
+          answer: 0,
+        },
+      },
+      dance: {
+        title: "Bihu",
+        intro:
+          "Danced in mid-April for Rongali Bihu, the Assamese new year and the start of the farming season. It is quick, joyful and driven by the dhol and the pepa, a pipe made from buffalo horn.",
+        points: [
+          "Keep your knees soft and your steps brisk.",
+          "Sway the hips and flick the wrists with your hands near your waist.",
+          "Lean forward and back with the beat as the drummers push the pace.",
+        ],
+        quiz: {
+          question: "What is the pepa made from?",
+          options: ["Bamboo", "Buffalo horn", "Brass"],
+          answer: 1,
+        },
+      },
+      fighting: {
+        title: "Khomlainai",
+        intro:
+          "The traditional wrestling of the Bodo people. Each wrestler ties a cloth belt around the waist, and the fight is all about grip, balance and throwing.",
+        points: [
+          "Tie the cloth belt firmly around your waist.",
+          "Take hold of your opponent's belt — this is your main grip.",
+          "Use your hips and legs to unbalance and throw them to the ground.",
+        ],
+        quiz: {
+          question: "Whose traditional wrestling is khomlainai?",
+          options: ["The Sumi Nagas", "The Meiteis", "The Bodos"],
+          answer: 2,
+        },
+      },
+    },
+  },
+  {
+    id: "nagaland",
+    name: "Nagaland",
+    state: "Nagaland",
+    tagline: "Smoked pork, hill terraces and fighting with the feet.",
+    skills: {
+      cooking: {
+        title: "Smoked Pork with Bamboo Shoot",
+        intro:
+          "Pork is hung above the kitchen fire for days until it is dark and smoky, then stewed with fermented bamboo shoot and fierce local chillies. Hardly any oil is used.",
+        points: [
+          "Wash the smoked pork and cut it into chunks.",
+          "Boil it with fermented bamboo shoot, crushed garlic, ginger and chillies.",
+          "Simmer until the meat is soft and the broth has thickened.",
+        ],
+        quiz: {
+          question: "What gives the dish its sour tang?",
+          options: ["Fermented bamboo shoot", "Tamarind", "Yogurt"],
+          answer: 0,
+        },
+      },
+      language: {
+        title: "Nagamese",
+        intro:
+          "Nagaland's many tribes each have their own language, so they meet in Nagamese — a shared market language that grew out of Assamese.",
+        points: [
+          "Kineka ase? — How are you?",
+          "Bhal ase — I am fine",
+          "Apuni laga naam ki ase? — What is your name?",
+        ],
+        quiz: {
+          question: "Why is Nagamese used?",
+          options: ["It is the oldest Naga language", "It lets different tribes talk to each other", "It is used only in songs"],
+          answer: 1,
+        },
+      },
+      farming: {
+        title: "Hill Terraces of the Angami",
+        intro:
+          "Around Kohima, the Angami people have carved whole hillsides into steps for wet rice. Water from a stream is led to the top terrace and passed down from one step to the next.",
+        points: [
+          "Cut level steps into the slope and build up their edges to hold water.",
+          "Guide stream water into the highest terrace through a channel.",
+          "Let it spill from terrace to terrace, then transplant the rice seedlings.",
+        ],
+        quiz: {
+          question: "How does water reach the lower terraces?",
+          options: ["It is carried in pots", "Each terrace has its own well", "It flows down from the terrace above"],
+          answer: 2,
+        },
+      },
+      dance: {
+        title: "Chang Lo",
+        intro:
+          "A dance of the Chang people, first performed to celebrate victory over an enemy. Men dance in full warrior dress while the women wear bright, patterned cloth.",
+        points: [
+          "Stand in a line with the other dancers, shoulder to shoulder.",
+          "Stamp and step together to the chant and the beat of the log drum.",
+          "Keep your back straight and your moves bold — this is a victory dance.",
+        ],
+        quiz: {
+          question: "What did Chang Lo first celebrate?",
+          options: ["Victory over an enemy", "The first rain", "A wedding"],
+          answer: 0,
+        },
+      },
+      fighting: {
+        title: "Aki Kiti",
+        intro:
+          "The kick-fighting of the Sumi Nagas. Only the soles of the feet may be used — to strike and to block — and it was once a way to settle quarrels without bloodshed.",
+        points: [
+          "Face your opponent with your hands kept out of the fight.",
+          "Kick and block using only the soles of your feet.",
+          "Stay balanced on one leg — you lose if you are knocked down.",
+        ],
+        quiz: {
+          question: "What may you strike with in aki kiti?",
+          options: ["Fists", "The soles of the feet", "A bamboo stick"],
+          answer: 1,
+        },
+      },
+    },
+  },
+  {
+    id: "mizoram",
+    name: "Mizoram",
+    state: "Mizoram",
+    tagline: "Bamboo rhythms, steep-slope fields and belt wrestling.",
+    skills: {
+      cooking: {
+        title: "Bai",
+        intro:
+          "A simple, soupy stew on every Mizo table. Whatever greens are in season are boiled together — no oil at all — and lifted with chilli and a strong fermented seasoning.",
+        points: [
+          "Bring water to the boil with a pinch of cooking soda.",
+          "Add chopped greens, bamboo shoot, beans or pumpkin leaves.",
+          "Season with green chilli and a little fermented pork fat, and serve with rice.",
+        ],
+        quiz: {
+          question: "How is bai cooked?",
+          options: ["Deep fried", "Baked in clay", "Boiled, with no oil"],
+          answer: 2,
+        },
+      },
+      language: {
+        title: "Mizo",
+        intro:
+          "Mizo is a tonal language written in the Roman alphabet, so you can read it straight away — though the tones take practice.",
+        points: [
+          "Chibai — Greetings",
+          "I dam em? — Are you well?",
+          "Ka lawm e — Thank you",
+        ],
+        quiz: {
+          question: "How do you say thank you in Mizo?",
+          options: ["Ka lawm e", "Chibai", "I dam em?"],
+          answer: 0,
+        },
+      },
+      farming: {
+        title: "Jhum, the Hill-Slope Cycle",
+        intro:
+          "On slopes too steep to plough, Mizo farmers grow food by jhum. A patch of forest is cleared and farmed for a season or two, then left for years so the forest and soil can return.",
+        points: [
+          "Cut the growth on a chosen slope in winter and let it dry.",
+          "Burn it before the rains — the ash feeds the soil — and sow rice, maize and vegetables together.",
+          "After the harvest, move to a new patch and leave this one to rest for several years.",
+        ],
+        quiz: {
+          question: "Why is a jhum field left alone after harvest?",
+          options: ["It is too far to walk to", "So the soil and forest can recover", "It is used for grazing cattle"],
+          answer: 1,
+        },
+      },
+      dance: {
+        title: "Cheraw",
+        intro:
+          "The famous bamboo dance. Pairs of people kneel and clap long bamboo poles together on the ground in rhythm, while the dancers step in and out between them.",
+        points: [
+          "Watch the poles: they open, open, then snap shut.",
+          "Step into the gap as it opens and hop out before it closes.",
+          "Build up to crossing a whole grid of poles without looking down.",
+        ],
+        quiz: {
+          question: "What do cheraw dancers step between?",
+          options: ["Swords", "Oil lamps", "Clapping bamboo poles"],
+          answer: 2,
+        },
+      },
+      fighting: {
+        title: "Inbuan",
+        intro:
+          "Mizo wrestling, fought inside a circle. There is no kicking and no stepping out — the whole aim is to lift your opponent clean off the ground.",
+        points: [
+          "Grip the belt tied around your opponent's waist.",
+          "Keep your legs straight: bending the knees is against the rules.",
+          "Win the round by lifting your opponent's feet off the ground.",
+        ],
+        quiz: {
+          question: "How do you win a round of inbuan?",
+          options: ["Lift your opponent off the ground", "Push them out of the circle", "Pin their shoulders down"],
+          answer: 0,
+        },
+      },
+    },
+  },
+  {
+    id: "odisha",
+    name: "Odisha",
+    state: "Odisha",
+    tagline: "Temple kitchens, sculpted dance and the warriors' gym.",
+    skills: {
+      cooking: {
+        title: "Dalma",
+        intro:
+          "Lentils and vegetables cooked together in one pot — a dish tied to the great temple kitchen of Puri. It is gentle, nourishing and finished with roasted spices.",
+        points: [
+          "Boil toor dal with chunks of pumpkin, raw banana, brinjal and other vegetables.",
+          "Temper with ghee, the five-seed mix called pancha phutana and dried chilli.",
+          "Finish with roasted, ground cumin and chilli and a handful of grated coconut.",
+        ],
+        quiz: {
+          question: "What makes dalma different from plain dal?",
+          options: ["It is served cold", "Vegetables are cooked in with the lentils", "It has no spices"],
+          answer: 1,
+        },
+      },
+      language: {
+        title: "Odia",
+        intro:
+          "Odia letters are famously round. One explanation is that they were once written on palm leaves, where straight lines would have split the leaf.",
+        points: [
+          "Namaskar — Hello",
+          "Kemiti achha? — How are you?",
+          "Dhanyabad — Thank you",
+        ],
+        quiz: {
+          question: "How do you ask 'How are you?' in Odia?",
+          options: ["Kase aahat?", "Hegiddeera?", "Kemiti achha?"],
+          answer: 2,
+        },
+      },
+      farming: {
+        title: "Kandhamal Turmeric",
+        intro:
+          "In the hills of Kandhamal, tribal farmers grow a deep-coloured turmeric without chemicals. Turmeric is not grown from seed — you plant pieces of the root-like stem.",
+        points: [
+          "Plant finger-sized pieces of rhizome just before the monsoon.",
+          "Cover the bed with leaves to keep the soil damp and the weeds down.",
+          "Dig it up after about eight months when the leaves dry, then boil, sun-dry and polish it.",
+        ],
+        quiz: {
+          question: "What do you plant to grow turmeric?",
+          options: ["Pieces of rhizome", "Seeds from the flower", "Leaf cuttings"],
+          answer: 0,
+        },
+      },
+      dance: {
+        title: "Odissi",
+        intro:
+          "A classical dance that looks like temple sculpture come alive. Its signature is tribhangi — the body bent at three points to make a soft S-shape.",
+        points: [
+          "Stand in chauka: feet wide, knees bent, arms out square — strong and balanced.",
+          "Shift into tribhangi: tilt the head one way, the torso the other, the hip back again.",
+          "Move the torso from side to side while the hips stay still.",
+        ],
+        quiz: {
+          question: "How many bends does tribhangi have?",
+          options: ["Two", "Three", "Five"],
+          answer: 1,
+        },
+      },
+      fighting: {
+        title: "Paika Akhada",
+        intro:
+          "The Paikas were the warrior foot-soldiers of Odisha's kings. Their village training grounds, the akhadas, still drill with sword, shield and staff, and perform at Dussehra.",
+        points: [
+          "Warm up with the akhada's exercises to build strength and speed.",
+          "Drill with the staff first, then with sword and shield.",
+          "Learn the rhythmic group formations, moving to the beat of drums.",
+        ],
+        quiz: {
+          question: "Who were the Paikas?",
+          options: ["Temple cooks", "Court dancers", "Warrior foot-soldiers"],
+          answer: 2,
+        },
+      },
+    },
+  },
+  {
+    id: "andhra-pradesh",
+    name: "Andhra Pradesh",
+    state: "Andhra Pradesh",
+    tagline: "Red chillies, dancing on brass and the art of the sword.",
+    skills: {
+      cooking: {
+        title: "Pulihora",
+        intro:
+          "Tangy tamarind rice made for festivals and temple offerings. It keeps well, which made it the classic food for a journey.",
+        points: [
+          "Cook rice so the grains stay separate and let it cool.",
+          "Fry mustard seeds, chana dal, peanuts, dried chillies and curry leaves in oil with turmeric.",
+          "Stir in thick tamarind pulp, cook it down, and mix through the rice.",
+        ],
+        quiz: {
+          question: "What makes pulihora sour?",
+          options: ["Tamarind", "Raw mango only", "Vinegar"],
+          answer: 0,
+        },
+      },
+      language: {
+        title: "Telugu",
+        intro:
+          "Telugu has been called the 'Italian of the East' because nearly every word ends in a vowel, giving it a flowing, musical sound.",
+        points: [
+          "Namaskaram — Hello",
+          "Meeru ela unnaru? — How are you? (polite)",
+          "Dhanyavaadalu — Thank you",
+        ],
+        quiz: {
+          question: "Why is Telugu called the 'Italian of the East'?",
+          options: ["It uses the Roman alphabet", "Its words end in vowels", "It came from Italy"],
+          answer: 1,
+        },
+      },
+      farming: {
+        title: "Guntur Chillies",
+        intro:
+          "The fields around Guntur turn red at harvest, and its market is one of the biggest chilli markets in Asia.",
+        points: [
+          "Raise seedlings in a nursery bed and transplant them after about six weeks.",
+          "Pick the pods by hand once they are fully red.",
+          "Spread them in the open and turn them for days until they dry in the sun.",
+        ],
+        quiz: {
+          question: "How are Guntur chillies dried?",
+          options: ["Over a wood fire", "In ovens", "In the sun"],
+          answer: 2,
+        },
+      },
+      dance: {
+        title: "Kuchipudi",
+        intro:
+          "A classical dance named after its home village. Its most famous feat is the tarangam, where the dancer performs standing on the rim of a brass plate.",
+        points: [
+          "Learn the quick, light footwork that sets Kuchipudi apart.",
+          "Practise acting with the face — the dance began as dance-drama.",
+          "Work up to the tarangam: gripping a brass plate with your feet and moving it to the rhythm.",
+        ],
+        quiz: {
+          question: "What does the dancer stand on in a tarangam?",
+          options: ["The rim of a brass plate", "A bamboo pole", "A clay pot"],
+          answer: 0,
+        },
+      },
+      fighting: {
+        title: "Kathi Samu",
+        intro:
+          "The sword art once mastered by the royal armies of Andhra. 'Kathi' means sword, and experts whirl one in each hand.",
+        points: [
+          "Start with a stick to learn the swings safely.",
+          "Practise the wrist rolls that keep the blade spinning without a pause.",
+          "Move on to the sword, and later to a sword in each hand.",
+        ],
+        quiz: {
+          question: "What does 'kathi' mean?",
+          options: ["Shield", "Sword", "Stick"],
+          answer: 1,
+        },
+      },
+    },
+  },
+  {
+    id: "karnataka",
+    name: "Karnataka",
+    state: "Karnataka",
+    tagline: "Coffee hills, all-night theatre and red-earth wrestling.",
+    skills: {
+      cooking: {
+        title: "Bisi Bele Bath",
+        intro:
+          "The name means 'hot lentil rice'. Rice, lentils and vegetables are cooked soft with tamarind and a special roasted spice powder, then drenched in ghee.",
+        points: [
+          "Cook rice and toor dal until soft enough to mash.",
+          "Simmer vegetables in tamarind water with the spice powder.",
+          "Stir everything together, loosen with hot water and finish with ghee, curry leaves and cashews.",
+        ],
+        quiz: {
+          question: "What does 'bisi bele bath' mean?",
+          options: ["Sour vegetable stew", "Sweet coconut rice", "Hot lentil rice"],
+          answer: 2,
+        },
+      },
+      language: {
+        title: "Kannada",
+        intro:
+          "Kannada has a written history of well over a thousand years, and its curling letters look much like those of Telugu.",
+        points: [
+          "Namaskara — Hello",
+          "Hegiddeera? — How are you? (polite)",
+          "Dhanyavaadagalu — Thank you",
+        ],
+        quiz: {
+          question: "How do you politely ask 'How are you?' in Kannada?",
+          options: ["Hegiddeera?", "Meeru ela unnaru?", "Eppadi irukkeenga?"],
+          answer: 0,
+        },
+      },
+      farming: {
+        title: "Shade-Grown Coffee",
+        intro:
+          "Most of India's coffee comes from the hills of Kodagu and Chikkamagaluru. Legend says a saint, Baba Budan, brought the first seven beans here centuries ago.",
+        points: [
+          "Plant coffee bushes under tall shade trees, not in open sun.",
+          "Let pepper vines climb the shade trees for a second crop.",
+          "Pick the cherries by hand only when they turn red, then pulp and dry them.",
+        ],
+        quiz: {
+          question: "How is coffee grown in Karnataka's hills?",
+          options: ["In flooded fields", "Under shade trees", "On bare open slopes"],
+          answer: 1,
+        },
+      },
+      dance: {
+        title: "Yakshagana",
+        intro:
+          "A dance-drama of coastal Karnataka that traditionally runs all night. Performers in towering headgear dance, sing and speak their parts to the thunder of the chande drum.",
+        points: [
+          "Learn the bold stamping steps and spins that announce a character.",
+          "Speak your lines in your own words — the dialogue is made up on the spot.",
+          "Carry the heavy costume and headgear with a straight, proud posture.",
+        ],
+        quiz: {
+          question: "Which drum drives yakshagana?",
+          options: ["Dholki", "Pepa", "Chande"],
+          answer: 2,
+        },
+      },
+      fighting: {
+        title: "Garadi Kusti",
+        intro:
+          "Mysuru's wrestling tradition. Wrestlers train in a garadi mane, a small hall with a pit of soft red earth, and the best meet at the Dasara wrestling bouts.",
+        points: [
+          "Rub yourself with the red earth of the pit before training.",
+          "Build strength with clubs, stone weights and hundreds of squats.",
+          "Practise holds and throws with a partner under the eye of the ustad, the master.",
+        ],
+        quiz: {
+          question: "What is a garadi mane?",
+          options: ["A wrestling training hall", "A wrestler's belt", "A winning throw"],
+          answer: 0,
+        },
+      },
+    },
+  },
+  {
+    id: "telangana",
+    name: "Telangana",
+    state: "Telangana",
+    tagline: "Sealed-pot biryani, chained lakes and a warrior's dance.",
+    skills: {
+      cooking: {
+        title: "Hyderabadi Dum Biryani",
+        intro:
+          "In the Hyderabadi style, raw marinated meat and half-cooked rice go into the pot together. The lid is sealed with dough and the biryani cooks slowly in its own steam — that is 'dum'.",
+        points: [
+          "Marinate the meat for hours in yogurt, fried onions, mint and spices.",
+          "Layer half-cooked rice over the raw meat with saffron milk and ghee.",
+          "Seal the lid with dough and cook on a low flame until the steam has done its work.",
+        ],
+        quiz: {
+          question: "What does 'dum' mean?",
+          options: ["Frying in hot oil", "Slow cooking in a sealed pot", "Grilling on skewers"],
+          answer: 1,
+        },
+      },
+      language: {
+        title: "Dakhni",
+        intro:
+          "Alongside Telugu, Hyderabad speaks Dakhni — a relaxed, witty cousin of Urdu and Hindi with words borrowed from Telugu and Marathi.",
+        points: [
+          "Hau — Yes",
+          "Nakko — No, I don't want it",
+          "Kaiku? — Why?",
+        ],
+        quiz: {
+          question: "What does 'nakko' mean?",
+          options: ["Yes", "Come here", "No, I don't want it"],
+          answer: 2,
+        },
+      },
+      farming: {
+        title: "Chain Tanks",
+        intro:
+          "Telangana has little river water on its high, dry plateau, so centuries ago the Kakatiya kings built thousands of tanks — man-made lakes — linked in chains to catch the rain.",
+        points: [
+          "Build an earth bank across a low valley to hold back rainwater.",
+          "Link the tanks so the overflow from one fills the next one downhill.",
+          "In summer, dig out the silt from the dry tank bed and spread it on the fields as fertiliser.",
+        ],
+        quiz: {
+          question: "What happens when one tank overflows?",
+          options: ["The water fills the next tank", "The water is lost to the sea", "The bank is broken on purpose"],
+          answer: 0,
+        },
+      },
+      dance: {
+        title: "Perini Sivatandavam",
+        intro:
+          "A vigorous dance from the time of the Kakatiya kings, performed by warriors in honour of Shiva before they left for battle. It was revived in the last century after nearly dying out.",
+        points: [
+          "Start with powerful stamping to the beat of the drums.",
+          "Keep the chest lifted and the moves sharp — the dance is meant to raise courage.",
+          "Build speed steadily until the rhythm reaches its peak.",
+        ],
+        quiz: {
+          question: "When was Perini traditionally danced?",
+          options: ["At harvest", "Before going to battle", "At weddings"],
+          answer: 1,
+        },
+      },
+      fighting: {
+        title: "Karra Samu",
+        intro:
+          "The stick-fighting art of the Telugu lands. 'Karra' means stick, and a skilled fighter spins a long bamboo staff into a blur to hold off several attackers.",
+        points: [
+          "Hold the staff near the middle with both hands.",
+          "Practise spinning it in front, at each side and overhead.",
+          "Add footwork so you can turn and guard in every direction.",
+        ],
+        quiz: {
+          question: "What does 'karra' mean?",
+          options: ["Sword", "Circle", "Stick"],
+          answer: 2,
+        },
+      },
+    },
+  },
 ];
+
+/** Order of the stops on the trail, from first level to last. */
+const TRAIL = [
+  "kashmir",
+  "himachal-pradesh",
+  "punjab",
+  "uttar-pradesh",
+  "bihar",
+  "west-bengal",
+  "assam",
+  "nagaland",
+  "manipur",
+  "mizoram",
+  "odisha",
+  "andhra-pradesh",
+  "tamil-nadu",
+  "kerala",
+  "karnataka",
+  "telangana",
+  "maharashtra",
+];
+
+export const PLACES: Place[] = TRAIL.flatMap((id) => {
+  const place = ALL_PLACES.find((candidate) => candidate.id === id);
+  return place ? [place] : [];
+});
 
 export const PLACE_IDS = PLACES.map((place) => place.id);

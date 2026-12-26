@@ -16,8 +16,10 @@ type Props = {
   onSelect: (index: number) => void;
 };
 
-const pins = mapData.pins as Record<string, { x: number; y: number }>;
+const pins = mapData.pins as Record<string, { x: number; y: number; label?: string }>;
 const points = PLACES.map((place) => pins[place.id] ?? { x: 0, y: 0 });
+const PIN_RADIUS = 13;
+const CHAR_WIDTH = 8;
 const placeStates = new Map(PLACES.map((place, index) => [place.state, index]));
 
 /** Gently curved dashed trail through every stop. */
@@ -110,8 +112,8 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
             d={trail}
             fill="none"
             className="stroke-foreground/60"
-            strokeWidth={2.5}
-            strokeDasharray="2 9"
+            strokeWidth={2}
+            strokeDasharray="2 7"
             strokeLinecap="round"
           />
 
@@ -120,7 +122,7 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
             const status = statuses[index] ?? "locked";
             if (!point) return null;
             const isCurrent = index === currentIndex && status === "open";
-            const labelLeft = point.x > mapData.width * 0.62;
+            const labelLeft = pins[place.id]?.label === "left";
             return (
               <g
                 key={place.id}
@@ -141,38 +143,38 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
               >
                 {/* Hit area covering the pin and its label */}
                 <rect
-                  x={labelLeft ? -(30 + place.name.length * 9.5) : -20}
-                  y={-20}
-                  width={50 + place.name.length * 9.5}
-                  height={40}
+                  x={labelLeft ? -(24 + place.name.length * CHAR_WIDTH) : -16}
+                  y={-16}
+                  width={40 + place.name.length * CHAR_WIDTH}
+                  height={32}
                   fill="transparent"
                 />
-                {isCurrent && <circle r={17} className="pin-pulse pointer-events-none fill-primary/40" />}
+                {isCurrent && <circle r={PIN_RADIUS} className="pin-pulse pointer-events-none fill-primary/40" />}
                 <circle
-                  r={17}
+                  r={PIN_RADIUS}
                   className={cn(
                     "stroke-background transition-transform group-hover:scale-110 group-focus-visible:scale-110",
                     status === "done" && "fill-success",
                     status === "open" && "fill-primary",
                     status === "locked" && "fill-locked",
                   )}
-                  strokeWidth={3}
+                  strokeWidth={2.5}
                 />
                 <text
                   textAnchor="middle"
                   dy="0.36em"
                   className={cn(
-                    "pointer-events-none font-display text-[17px]",
+                    "pointer-events-none font-display text-[13px]",
                     status === "locked" ? "fill-locked-foreground" : "fill-primary-foreground",
                   )}
                 >
                   {status === "done" ? "✓" : index + 1}
                 </text>
                 <text
-                  x={labelLeft ? -25 : 25}
+                  x={labelLeft ? -19 : 19}
                   dy="0.35em"
                   textAnchor={labelLeft ? "end" : "start"}
-                  className="map-label pointer-events-none fill-foreground font-display text-[17px]"
+                  className="map-label pointer-events-none fill-foreground font-display text-[14px]"
                 >
                   {place.name}
                 </text>
