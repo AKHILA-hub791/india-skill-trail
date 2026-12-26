@@ -6,9 +6,10 @@ import { Minus, Plus, Maximize } from "lucide-react";
 
 import mapData from "@/data/india-map.json";
 import { PLACES } from "@/data/places";
+import type { PlaceStatus } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
-export type PinStatus = "locked" | "open" | "done";
+export type PinStatus = PlaceStatus;
 
 type Props = {
   statuses: PinStatus[];
@@ -98,8 +99,8 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                   className={cn(
                     "stroke-land-border transition-colors",
                     status === "done" && "fill-land-done",
-                    status === "open" && "fill-land-open",
-                    (status === undefined || status === "locked") && "fill-land",
+                    status === "started" && "fill-land-open",
+                    (status === undefined || status === "open") && "fill-land",
                   )}
                   strokeWidth={0.8}
                   strokeLinejoin="round"
@@ -119,9 +120,9 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
 
           {PLACES.map((place, index) => {
             const point = points[index];
-            const status = statuses[index] ?? "locked";
+            const status = statuses[index] ?? "open";
             if (!point) return null;
-            const isCurrent = index === currentIndex && status === "open";
+            const isCurrent = index === currentIndex && status !== "done";
             const labelLeft = pins[place.id]?.label === "left";
             return (
               <g
@@ -129,9 +130,7 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                 transform={`translate(${point.x} ${point.y})`}
                 role="button"
                 tabIndex={0}
-                aria-label={`Level ${index + 1}: ${place.name}${
-                  status === "locked" ? " (locked)" : status === "done" ? " (complete)" : ""
-                }`}
+                aria-label={`Level ${index + 1}: ${place.name}${status === "done" ? " (complete)" : ""}`}
                 className="group cursor-pointer outline-hidden"
                 onClick={() => onSelect(index)}
                 onKeyDown={(event) => {
@@ -154,19 +153,14 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                   r={PIN_RADIUS}
                   className={cn(
                     "stroke-background transition-transform group-hover:scale-110 group-focus-visible:scale-110",
-                    status === "done" && "fill-success",
-                    status === "open" && "fill-primary",
-                    status === "locked" && "fill-locked",
+                    status === "done" ? "fill-success" : "fill-primary",
                   )}
                   strokeWidth={2.5}
                 />
                 <text
                   textAnchor="middle"
                   dy="0.36em"
-                  className={cn(
-                    "pointer-events-none font-display text-[13px]",
-                    status === "locked" ? "fill-locked-foreground" : "fill-primary-foreground",
-                  )}
+                  className="pointer-events-none fill-primary-foreground font-display text-[13px]"
                 >
                   {status === "done" ? "✓" : index + 1}
                 </text>

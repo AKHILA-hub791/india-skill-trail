@@ -13,14 +13,19 @@ export function isPlaceComplete(progress: Progress, placeId: string): boolean {
   return SKILL_KEYS.every((key) => learned.includes(key));
 }
 
-/** The first place is always open; every other place opens once the place before it is complete. */
-export function isPlaceUnlocked(progress: Progress, placeIds: string[], index: number): boolean {
-  if (index <= 0) return index === 0;
-  const previous = placeIds[index - 1];
-  return previous !== undefined && isPlaceComplete(progress, previous);
+export type PlaceStatus = "open" | "started" | "done";
+
+/** Every place is open from the start and can be played in any order; nothing is ever locked. */
+export function placeStatus(progress: Progress, placeId: string): PlaceStatus {
+  if (isPlaceComplete(progress, placeId)) return "done";
+  return learnedSkills(progress, placeId).length > 0 ? "started" : "open";
 }
 
-/** Index of the place the traveller is currently working on (the last one when all are done). */
+export function completedPlaces(progress: Progress, placeIds: string[]): number {
+  return placeIds.filter((id) => isPlaceComplete(progress, id)).length;
+}
+
+/** Suggested next stop: the first place on the trail that is not complete (the last one when all are done). */
 export function currentPlaceIndex(progress: Progress, placeIds: string[]): number {
   const firstOpen = placeIds.findIndex((id) => !isPlaceComplete(progress, id));
   return firstOpen === -1 ? placeIds.length - 1 : firstOpen;

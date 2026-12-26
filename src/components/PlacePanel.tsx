@@ -147,7 +147,7 @@ export function PlacePanel({
                 ) : (
                   <>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      The road to {nextPlaceName} is now open.
+                      Next on the trail: {nextPlaceName}.
                     </p>
                     <Button className="mt-4" onClick={onNext}>
                       Travel to {nextPlaceName}

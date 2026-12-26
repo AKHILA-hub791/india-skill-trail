@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Lock, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { Check, RotateCcw } from "lucide-react";
 
 import { IndiaMap, type PinStatus } from "@/components/IndiaMap";
 import { PlacePanel } from "@/components/PlacePanel";
@@ -11,17 +10,17 @@ import { PLACES, PLACE_IDS } from "@/data/places";
 import { useProgress } from "@/hooks/use-progress";
 import {
   SKILL_KEYS,
+  completedPlaces,
   currentPlaceIndex,
-  isPlaceComplete,
-  isPlaceUnlocked,
   learnedSkills,
+  placeStatus,
   totalLearned,
 } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
 const TITLE = "Bharat Quest — Learn India's skills, one place at a time";
 const DESCRIPTION =
-  "Travel a map of India level by level. In each state, learn its cooking, language, farming, dance and fighting art or traditional sport to unlock the next stop.";
+  "Travel a map of India and pick any state in any order. In each one, learn its cooking, language, farming, dance and fighting art or traditional sport.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -41,27 +40,13 @@ function Index() {
   const { progress, learn, reset } = useProgress();
   const [selected, setSelected] = useState<number | null>(null);
 
-  const statuses = useMemo<PinStatus[]>(
-    () =>
-      PLACE_IDS.map((id, index) =>
-        isPlaceComplete(progress, id) ? "done" : isPlaceUnlocked(progress, PLACE_IDS, index) ? "open" : "locked",
-      ),
-    [progress],
-  );
+  const statuses = useMemo<PinStatus[]>(() => PLACE_IDS.map((id) => placeStatus(progress, id)), [progress]);
   const current = currentPlaceIndex(progress, PLACE_IDS);
+  const doneCount = completedPlaces(progress, PLACE_IDS);
   const learnedCount = totalLearned(progress, PLACE_IDS);
   const totalSkills = PLACES.length * SKILL_KEYS.length;
 
-  const select = (index: number) => {
-    if (statuses[index] === "locked") {
-      const previous = PLACES[index - 1];
-      toast(`${PLACES[index]?.name ?? "This place"} is locked`, {
-        description: previous ? `Learn all five skills in ${previous.name} first.` : undefined,
-      });
-      return;
-    }
-    setSelected(index);
-  };
+  const select = (index: number) => setSelected(index);
 
   const selectedPlace = selected === null ? null : (PLACES[selected] ?? null);
   const nextPlace = selected === null ? undefined : PLACES[selected + 1];
@@ -74,13 +59,13 @@ function Index() {
             Bharat <span className="text-primary">Quest</span>
           </h1>
           <p className="mt-1 hidden truncate text-sm text-muted-foreground sm:block">
-            Learn each place's cooking, language, farming, dance and fighting art or sport to open the road ahead.
+            Pick any state and learn its cooking, language, farming, dance and fighting art or sport.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <div className="w-32 sm:w-48">
             <p className="text-right text-xs font-medium text-muted-foreground">
-              Level {current + 1} of {PLACES.length} · {learnedCount}/{totalSkills} skills
+              {doneCount} of {PLACES.length} places · {learnedCount}/{totalSkills} skills
             </p>
             <ProgressBar value={(learnedCount / totalSkills) * 100} className="mt-1.5 h-2" />
           </div>
@@ -115,7 +100,7 @@ function Index() {
             The trail
           </p>
           {PLACES.map((place, index) => {
-            const status = statuses[index] ?? "locked";
+            const status = statuses[index] ?? "open";
             const count = learnedSkills(progress, place.id).length;
             return (
               <button
@@ -124,30 +109,22 @@ function Index() {
                 onClick={() => select(index)}
                 className={cn(
                   "grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-accent/50",
-                  index === current && status === "open" && "border-primary bg-accent/40",
-                  status === "locked" && "text-muted-foreground",
+                  index === current && status !== "done" && "border-primary bg-accent/40",
                 )}
               >
                 <span
                   className={cn(
                     "grid size-8 place-items-center rounded-full font-display text-sm",
                     status === "done" && "bg-success text-primary-foreground",
-                    status === "open" && "bg-primary text-primary-foreground",
-                    status === "locked" && "bg-locked text-locked-foreground",
+                    status !== "done" && "bg-primary text-primary-foreground",
                   )}
                 >
-                  {status === "done" ? (
-                    <Check className="size-4" strokeWidth={3} />
-                  ) : status === "locked" ? (
-                    <Lock className="size-3.5" />
-                  ) : (
-                    index + 1
-                  )}
+                  {status === "done" ? <Check className="size-4" strokeWidth={3} /> : index + 1}
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{place.name}</span>
                   <span className="block text-xs text-muted-foreground">
-                    {status === "locked" ? "Locked" : `${count}/5 skills`}
+                    {count}/5 skills
                   </span>
                 </span>
               </button>
