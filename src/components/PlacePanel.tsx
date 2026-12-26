@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, ChefHat, Languages, Sprout, Music, Swords, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, ChefHat, Languages, Sprout, Music, Swords, Trophy, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -14,6 +14,13 @@ const SKILL_META: Record<SkillKey, { label: string; icon: LucideIcon; pointsLabe
   dance: { label: "Dance", icon: Music, pointsLabel: "Try the moves" },
   fighting: { label: "Fighting", icon: Swords, pointsLabel: "First training steps" },
 };
+
+const SPORT_META = { label: "Sport", icon: Trophy, pointsLabel: "How it's played" };
+
+/** The fifth skill is shown as "Sport" where the place has a traditional sport instead of a fighting art. */
+function skillMeta(place: Place, key: SkillKey) {
+  return place.skills[key].kind === "sport" ? SPORT_META : SKILL_META[key];
+}
 
 type Props = {
   place: Place | null;
@@ -53,7 +60,7 @@ export function PlacePanel({ place, level, learned, nextPlaceName, isLastPlace, 
 
             <div role="tablist" aria-label="Skills" className="grid grid-cols-5 border-y bg-card">
               {SKILL_KEYS.map((key) => {
-                const meta = SKILL_META[key];
+                const meta = skillMeta(place, key);
                 const Icon = meta.icon;
                 const done = learned.includes(key);
                 return (
@@ -86,7 +93,7 @@ export function PlacePanel({ place, level, learned, nextPlaceName, isLastPlace, 
             <LessonView
               key={`${place.id}-${active}`}
               lesson={place.skills[active]}
-              pointsLabel={SKILL_META[active].pointsLabel}
+              pointsLabel={skillMeta(place, active).pointsLabel}
               done={learned.includes(active)}
               onCorrect={() => onLearn(active)}
             />

@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 const TITLE = "Bharat Quest — Learn India's skills, one place at a time";
 const DESCRIPTION =
-  "Travel a map of India level by level. In each place, learn its cooking, language, farming, dance and fighting art to unlock the next stop.";
+  "Travel a map of India level by level. In each state, learn its cooking, language, farming, dance and fighting art or traditional sport to unlock the next stop.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -74,7 +74,7 @@ function Index() {
             Bharat <span className="text-primary">Quest</span>
           </h1>
           <p className="mt-1 hidden truncate text-sm text-muted-foreground sm:block">
-            Learn each place's cooking, language, farming, dance and fighting art to open the road ahead.
+            Learn each place's cooking, language, farming, dance and fighting art or sport to open the road ahead.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
