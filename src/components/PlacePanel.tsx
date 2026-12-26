@@ -19,7 +19,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  ListenButton,
+  SpeakIconButton,
+  useBulbul,
+  type BulbulState,
+} from "@/components/ListenButton";
 import { phrasebookFor, type PhraseGroup } from "@/data/phrasebooks";
+import { NARRATION_LANGUAGE, phrasebookLanguage } from "@/lib/bulbul";
 import type { Lesson, Place } from "@/data/places";
 import { SKILL_KEYS, type SkillKey } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -122,6 +129,7 @@ export function PlacePanel({
 
             <LessonView
               key={`${place.id}-${active}`}
+              placeId={place.id}
               lesson={place.skills[active]}
               pointsLabel={skillMeta(place, active).pointsLabel}
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
@@ -156,13 +164,36 @@ export function PlacePanel({
   );
 }
 
+const NARRATION_KEY = "lesson";
+
+/** The text the Listen button reads: the lesson's title, intro and points (or phrases). */
+function lessonNarration(lesson: Lesson, phrasebook: PhraseGroup[] | null): string {
+  const lines = [lesson.title, lesson.intro];
+  if (phrasebook) {
+    for (const group of phrasebook) {
+      for (const item of group.phrases) lines.push(`${item.phrase}. ${item.meaning}`);
+    }
+  } else {
+    lines.push(...lesson.points);
+  }
+  return lines.map(endSentence).join(" ");
+}
+
+/** End each line with a full stop so the voice pauses between them. */
+function endSentence(text: string): string {
+  const trimmed = text.trim();
+  return /[.!?।॥]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
 function LessonView({
+  placeId,
   lesson,
   pointsLabel,
   phrasebook,
   done,
   onCorrect,
 }: {
+  placeId: string;
   lesson: Lesson;
   pointsLabel: string;
   phrasebook: PhraseGroup[] | null;
@@ -170,12 +201,28 @@ function LessonView({
   onCorrect: () => void;
 }) {
   const [wrong, setWrong] = useState<number[]>([]);
+  const bulbul = useBulbul();
+  const phraseLanguage = phrasebookLanguage(placeId);
+  const narration = lessonNarration(lesson, phrasebook);
+  const narrationState: BulbulState = bulbul.activeKey === NARRATION_KEY ? bulbul.state : "idle";
 
   return (
     <div role="tabpanel" className="space-y-6 px-6 py-6">
       <div>
-        <h3 className="font-display text-2xl">{lesson.title}</h3>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-2xl">{lesson.title}</h3>
+          <ListenButton
+            state={narrationState}
+            onToggle={() => bulbul.speak(narration, NARRATION_LANGUAGE, NARRATION_KEY)}
+            onStop={bulbul.stop}
+          />
+        </div>
         <p className="mt-2 leading-relaxed text-foreground/85">{lesson.intro}</p>
+        {bulbul.error && (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            {bulbul.error}
+          </p>
+        )}
       </div>
 
       {phrasebook ? (
@@ -187,12 +234,25 @@ function LessonView({
             <section key={group.title}>
               <h5 className="font-display text-lg">{group.title}</h5>
               <dl className="mt-2 divide-y rounded-xl border bg-card">
-                {group.phrases.map((item) => (
-                  <div key={item.phrase} className="grid grid-cols-2 gap-3 px-4 py-2.5 text-sm">
-                    <dt className="min-w-0 font-semibold">{item.phrase}</dt>
-                    <dd className="min-w-0 text-muted-foreground">{item.meaning}</dd>
-                  </div>
-                ))}
+                {group.phrases.map((item) => {
+                  const phraseKey = `phrase:${item.phrase}`;
+                  const phraseState: BulbulState =
+                    bulbul.activeKey === phraseKey ? bulbul.state : "idle";
+                  return (
+                    <div
+                      key={item.phrase}
+                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 text-sm"
+                    >
+                      <dt className="min-w-0 font-semibold">{item.phrase}</dt>
+                      <dd className="min-w-0 text-muted-foreground">{item.meaning}</dd>
+                      <SpeakIconButton
+                        state={phraseState}
+                        onToggle={() => bulbul.speak(item.phrase, phraseLanguage, phraseKey)}
+                        label={`Hear "${item.phrase}"`}
+                      />
+                    </div>
+                  );
+                })}
               </dl>
             </section>
           ))}
