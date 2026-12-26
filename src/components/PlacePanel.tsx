@@ -1,8 +1,25 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, ChefHat, Languages, Sprout, Music, Swords, Trophy, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChefHat,
+  Languages,
+  Sprout,
+  Music,
+  Swords,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { phrasebookFor, type PhraseGroup } from "@/data/phrasebooks";
 import type { Lesson, Place } from "@/data/places";
 import { SKILL_KEYS, type SkillKey } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -33,7 +50,16 @@ type Props = {
   onClose: () => void;
 };
 
-export function PlacePanel({ place, level, learned, nextPlaceName, isLastPlace, onLearn, onNext, onClose }: Props) {
+export function PlacePanel({
+  place,
+  level,
+  learned,
+  nextPlaceName,
+  isLastPlace,
+  onLearn,
+  onNext,
+  onClose,
+}: Props) {
   const [active, setActive] = useState<SkillKey>("cooking");
 
   useEffect(() => {
@@ -54,8 +80,12 @@ export function PlacePanel({ place, level, learned, nextPlaceName, isLastPlace, 
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
                 Level {level} · {learned.length}/5 skills
               </p>
-              <SheetTitle className="font-display text-4xl font-normal leading-tight">{place.name}</SheetTitle>
-              <SheetDescription className="text-base text-muted-foreground">{place.tagline}</SheetDescription>
+              <SheetTitle className="font-display text-4xl font-normal leading-tight">
+                {place.name}
+              </SheetTitle>
+              <SheetDescription className="text-base text-muted-foreground">
+                {place.tagline}
+              </SheetDescription>
             </SheetHeader>
 
             <div role="tablist" aria-label="Skills" className="grid grid-cols-5 border-y bg-card">
@@ -94,6 +124,7 @@ export function PlacePanel({ place, level, learned, nextPlaceName, isLastPlace, 
               key={`${place.id}-${active}`}
               lesson={place.skills[active]}
               pointsLabel={skillMeta(place, active).pointsLabel}
+              phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               done={learned.includes(active)}
               onCorrect={() => onLearn(active)}
             />
@@ -128,11 +159,13 @@ export function PlacePanel({ place, level, learned, nextPlaceName, isLastPlace, 
 function LessonView({
   lesson,
   pointsLabel,
+  phrasebook,
   done,
   onCorrect,
 }: {
   lesson: Lesson;
   pointsLabel: string;
+  phrasebook: PhraseGroup[] | null;
   done: boolean;
   onCorrect: () => void;
 }) {
@@ -145,22 +178,47 @@ function LessonView({
         <p className="mt-2 leading-relaxed text-foreground/85">{lesson.intro}</p>
       </div>
 
-      <div>
-        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{pointsLabel}</h4>
-        <ol className="mt-3 space-y-3">
-          {lesson.points.map((point, index) => (
-            <li key={point} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-              <span className="grid size-6 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-                {index + 1}
-              </span>
-              <span className="leading-relaxed">{point}</span>
-            </li>
+      {phrasebook ? (
+        <div className="space-y-5">
+          <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            Phrasebook · {phrasebook.reduce((sum, group) => sum + group.phrases.length, 0)} phrases
+          </h4>
+          {phrasebook.map((group) => (
+            <section key={group.title}>
+              <h5 className="font-display text-lg">{group.title}</h5>
+              <dl className="mt-2 divide-y rounded-xl border bg-card">
+                {group.phrases.map((item) => (
+                  <div key={item.phrase} className="grid grid-cols-2 gap-3 px-4 py-2.5 text-sm">
+                    <dt className="min-w-0 font-semibold">{item.phrase}</dt>
+                    <dd className="min-w-0 text-muted-foreground">{item.meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           ))}
-        </ol>
-      </div>
+        </div>
+      ) : (
+        <div>
+          <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            {pointsLabel}
+          </h4>
+          <ol className="mt-3 space-y-3">
+            {lesson.points.map((point, index) => (
+              <li key={point} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+                <span className="grid size-6 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+                  {index + 1}
+                </span>
+                <span className="leading-relaxed">{point}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       <div className="rounded-xl border bg-card p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Quick check</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Quick check
+        </h4>
         <p className="mt-2 font-medium">{lesson.quiz.question}</p>
         <div className="mt-3 grid gap-2">
           {lesson.quiz.options.map((option, index) => {
@@ -188,7 +246,11 @@ function LessonView({
           })}
         </div>
         <p className="mt-3 min-h-5 text-sm text-muted-foreground" aria-live="polite">
-          {done ? "Skill learned." : wrong.length > 0 ? "Not quite — read the lesson again and have another go." : ""}
+          {done
+            ? "Skill learned."
+            : wrong.length > 0
+              ? "Not quite — read the lesson again and have another go."
+              : ""}
         </p>
       </div>
     </div>
