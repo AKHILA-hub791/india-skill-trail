@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Flame, RotateCcw } from "lucide-react";
+import { Check, Flame, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -18,6 +18,7 @@ import {
   type GasLevel,
 } from "@/lib/cooking-game";
 import { cn } from "@/lib/utils";
+import { kitchenSounds, setSoundMuted } from "./sounds";
 import {
   clothTexture,
   grainTexture,
@@ -630,6 +631,7 @@ function buildScene(
   let oilTilt = 0;
   let oilTiltTarget = 0;
   let oilPourTime = 0;
+  let dingPlayed = false;
   let oilDragStartX: number | null = null;
   const oilLiftPoint = new THREE.Vector3(0.9, 2.5, 0.75);
   let stirUntil = 0;
@@ -678,7 +680,10 @@ function buildScene(
     }
     if (hit.ingredientId) handlers.current.onIngredient(hit.ingredientId);
     else if (hit.action === "stir") handlers.current.onStir();
-    else if (hit.action === "gas") handlers.current.onGas();
+    else if (hit.action === "gas") {
+      kitchenSounds.knob();
+      handlers.current.onGas();
+    }
   }
 
   function onPointerMove(event: PointerEvent) {
@@ -712,6 +717,7 @@ function buildScene(
     oilPourTime = 0;
     oilTiltTarget = 1.4;
     oilStream.visible = true;
+    kitchenSounds.pour();
   }
 
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -779,6 +785,7 @@ function buildScene(
         tween.group.visible = false;
         tweens.splice(index, 1);
         addedCount += 1;
+        kitchenSounds.sizzle();
         contentsTarget = Math.min(0.05 + addedCount * 0.08, 0.9);
       }
     }
@@ -895,6 +902,7 @@ function buildScene(
     },
     stir() {
       stirUntil = clock.elapsedTime + 1.2;
+      kitchenSounds.stir();
     },
     setGas(level) {
       gasLevel = level;
@@ -903,6 +911,10 @@ function buildScene(
       steamOn = on;
     },
     setDone() {
+      if (!dingPlayed) {
+        dingPlayed = true;
+        kitchenSounds.ding();
+      }
       steamOn = true;
       contentsMaterial.color.set(0xa33b1f);
     },
@@ -918,6 +930,7 @@ function buildScene(
       oilTilt = 0;
       oilTiltTarget = 0;
       oilDragStartX = null;
+      dingPlayed = false;
       oilStream.visible = false;
       knob.rotation.z = 0;
       knobTwo.rotation.z = 0;
@@ -969,6 +982,7 @@ export function CookingGame({ dish, onCorrect }: { dish: Dish; onCorrect: () => 
   const [message, setMessage] = useState("Turn the stove knob to light the gas.");
   const [simmering, setSimmering] = useState(false);
   const [webglError, setWebglError] = useState(false);
+  const [muted, setMuted] = useState(false);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -1182,6 +1196,20 @@ export function CookingGame({ dish, onCorrect }: { dish: Dish; onCorrect: () => 
         <Button size="sm" variant="ghost" onClick={restart}>
           <RotateCcw />
           Start over
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-label={muted ? "Turn the kitchen sounds on" : "Turn the kitchen sounds off"}
+          title={muted ? "Turn the kitchen sounds on" : "Turn the kitchen sounds off"}
+          onClick={() => {
+            const next = !muted;
+            setMuted(next);
+            setSoundMuted(next);
+          }}
+        >
+          {muted ? <VolumeX /> : <Volume2 />}
+          {muted ? "Sound off" : "Sound on"}
         </Button>
       </div>
     </div>
