@@ -24,16 +24,16 @@ import { fightSounds } from "./sounds";
  * out. The rules live in src/lib/fight-game.ts and are tested there.
  */
 
-type Pose = { armLeft: number; armRight: number; crouch: number; lean: number };
+type Pose = { armLeft: number; armRight: number; crouch: number; lean: number; step: number };
 
-const IDLE: Pose = { armLeft: 0.3, armRight: 0.3, crouch: 0, lean: 0 };
+const IDLE: Pose = { armLeft: 0.3, armRight: 0.3, crouch: 0, lean: 0, step: 0 };
 
 const POSES: Record<FightAction, Pose> = {
-  stance: { armLeft: 0.95, armRight: 0.95, crouch: 0.16, lean: 0.04 },
-  guard: { armLeft: 2.05, armRight: 2.05, crouch: 0.08, lean: 0.02 },
-  strike: { armLeft: 0.45, armRight: 1.75, crouch: 0.05, lean: 0.15 },
-  block: { armLeft: 2.35, armRight: 2.35, crouch: 0.12, lean: -0.03 },
-  salute: { armLeft: 1.25, armRight: 1.25, crouch: 0.02, lean: 0.02 },
+  stance: { armLeft: 0.95, armRight: 0.95, crouch: 0.16, lean: 0.04, step: 0.05 },
+  guard: { armLeft: 2.05, armRight: 2.05, crouch: 0.08, lean: 0.02, step: 0 },
+  strike: { armLeft: 0.45, armRight: 1.75, crouch: 0.05, lean: 0.18, step: 0.45 },
+  block: { armLeft: 2.35, armRight: 2.35, crouch: 0.12, lean: -0.05, step: -0.3 },
+  salute: { armLeft: 1.25, armRight: 1.25, crouch: 0.02, lean: 0.02, step: 0 },
 };
 
 type Fighter = {
@@ -183,6 +183,8 @@ function buildArena(canvas: HTMLCanvasElement): SceneApi {
 
   function render() {
     frame = requestAnimationFrame(render);
+    // getDelta() is what moves the clock on; without it elapsedTime stays at 0.
+    clock.getDelta();
     const time = clock.elapsedTime;
 
     for (const who of ["player", "partner"] as const) {
@@ -195,14 +197,17 @@ function buildArena(canvas: HTMLCanvasElement): SceneApi {
       current.armRight += (target.armRight - current.armRight) * 0.2;
       current.crouch += (target.crouch - current.crouch) * 0.2;
       current.lean += (target.lean - current.lean) * 0.2;
+      current.step += (target.step - current.step) * 0.2;
 
       const fighter = fighters[who];
+      const facing = who === "player" ? 1 : -1;
       fighter.armLeft.rotation.z = current.armLeft;
       fighter.armRight.rotation.z = current.armRight;
-      fighter.group.position.y = -current.crouch;
+      // A little breathing bob, so the fighters never stand frozen
+      const breath = Math.sin(time * 2.2 + (who === "player" ? 0 : 1.4)) * 0.02;
+      fighter.group.position.y = -current.crouch + breath;
+      fighter.group.position.x = (who === "player" ? -1.9 : 1.9) + facing * current.step;
       fighter.torso.rotation.z = current.lean;
-
-      // A gentle sway, so the fighters do not stand frozen
       fighter.group.rotation.x = Math.sin(time * 1.6 + (who === "player" ? 0 : 1.4)) * 0.02;
     }
 
