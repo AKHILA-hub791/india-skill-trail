@@ -24,3 +24,35 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Sarvam APIs in this app
+
+Every Sarvam call runs in a TanStack Start server function, so the key never reaches the browser.
+Add the secret in Lovable → More → Secrets (or `.env` locally):
+
+```
+SARVAM_API_KEY=...
+```
+
+| Where in the app | Sarvam product | What it does | Code |
+| --- | --- | --- | --- |
+| Lesson panel → Listen | Bulbul v4 Flash (text to speech) | Reads lessons and phrases aloud, one voice per language | `src/lib/bulbul.ts` |
+| Lesson panel → "Read in another language" | Mayura + Sarvam-Translate | Translates a lesson into any of 23 languages | `src/lib/translate.ts` |
+| Phrasebook → mic button | Saaras v4 (speech to text) | "Say it" — hears a phrase and scores how close it was | `src/lib/saaras.ts` |
+| "Ask the Guru" chat button | Sarvam 105B (chat) | A guide that answers questions about the trail | `src/lib/guru.ts` |
+| Chat mic button | Saaras v4 | Turns a spoken question into text | `src/lib/saaras.ts` |
+| `/studio` → Scan a page | Sarvam Vision (Document AI) | Reads a photo, scan or PDF into text | `src/lib/vision.ts` |
+| `/studio` → Translate a document | Document Translation | Translates a PDF/Word/sheet/slides file, layout kept | `src/lib/doc-translate.ts` |
+| `/studio` → Dub a video | Dubbing (Content Studio) | Dubs a short clip with the speaker's voice, plus SRT | `src/lib/dubbing.ts` |
+| `/studio` → Your voice | Instant Voice Cloning | Speaks a line in the traveller's own voice | `src/lib/voice-clone.ts` |
+| Floating voice-agent widget | Voice Agents (Samvaad) | Optional call/chat widget | `src/components/VoiceAgentWidget.tsx` |
+
+The Voice Agents widget stays off until its four ids from the Voice Agents dashboard (Deploy with
+code → Embed) are set as Vite environment variables:
+
+```
+VITE_SARVAM_AGENT_API_KEY=...
+VITE_SARVAM_AGENT_APP_ID=...
+VITE_SARVAM_AGENT_ORG_ID=...
+VITE_SARVAM_AGENT_WORKSPACE_ID=...
+```

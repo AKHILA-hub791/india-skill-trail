@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SayItButton } from "@/components/SayItButton";
+import { TranslateLesson } from "@/components/TranslateLesson";
 import {
   Sheet,
   SheetContent,
@@ -225,6 +227,8 @@ function LessonView({
         )}
       </div>
 
+      <TranslateLesson text={`${lesson.intro}\n\n${lesson.points.join("\n")}`} />
+
       {phrasebook ? (
         <div className="space-y-5">
           <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
@@ -241,7 +245,7 @@ function LessonView({
                   return (
                     <div
                       key={item.phrase}
-                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 text-sm"
+                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-2.5 text-sm"
                     >
                       <dt className="min-w-0 font-semibold">{item.phrase}</dt>
                       <dd className="min-w-0 text-muted-foreground">{item.meaning}</dd>
@@ -250,6 +254,7 @@ function LessonView({
                         onToggle={() => bulbul.speak(item.phrase, phraseLanguage, phraseKey)}
                         label={`Hear "${item.phrase}"`}
                       />
+                      <SayItButton phrase={item.phrase} languageCode={phraseLanguage} />
                     </div>
                   );
                 })}

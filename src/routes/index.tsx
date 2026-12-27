@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, RotateCcw } from "lucide-react";
 
+import { GuruChat } from "@/components/GuruChat";
 import { IndiaMap, type PinStatus } from "@/components/IndiaMap";
 import { PlacePanel } from "@/components/PlacePanel";
+import { VoiceAgentWidget } from "@/components/VoiceAgentWidget";
 import { Button } from "@/components/ui/button";
 import { Progress as ProgressBar } from "@/components/ui/progress";
 import { PLACES, PLACE_IDS } from "@/data/places";
@@ -69,6 +71,9 @@ function Index() {
             </p>
             <ProgressBar value={(learnedCount / totalSkills) * 100} className="mt-1.5 h-2" />
           </div>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/studio">Studio</Link>
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -143,6 +148,9 @@ function Index() {
         onNext={() => selected !== null && setSelected(selected + 1)}
         onClose={() => setSelected(null)}
       />
+
+      <GuruChat placeName={selectedPlace?.name} />
+      <VoiceAgentWidget />
     </div>
   );
 }

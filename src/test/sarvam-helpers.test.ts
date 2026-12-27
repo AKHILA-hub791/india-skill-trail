@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+
+import { pronunciationScore } from "@/lib/audio";
+import { DUBBING_TARGET_CODES, toDocumentCode } from "@/lib/languages";
+
+describe("toDocumentCode", () => {
+  it("maps Odia to the or-IN code the document and dubbing APIs use", () => {
+    expect(toDocumentCode("od-IN")).toBe("or-IN");
+    expect(toDocumentCode("hi-IN")).toBe("hi-IN");
+  });
+
+  it("every dubbing target code is one the dubbing API accepts", () => {
+    for (const code of ["hi-IN", "ta-IN", "te-IN", "bn-IN", "or-IN", "as-IN"]) {
+      expect(DUBBING_TARGET_CODES.has(toDocumentCode(code))).toBe(true);
+    }
+    expect(DUBBING_TARGET_CODES.has("ur-IN")).toBe(false);
+  });
+});
+
+describe("pronunciationScore", () => {
+  it("scores a perfect match as 1", () => {
+    expect(pronunciationScore("Namaste", "namaste")).toBe(1);
+  });
+
+  it("ignores punctuation and case", () => {
+    expect(pronunciationScore("Aap kaise hain?", "aap kaise hain")).toBe(1);
+  });
+
+  it("gives partial credit when a word is missing", () => {
+    expect(pronunciationScore("Aap kaise hain?", "aap hain")).toBeCloseTo(2 / 3, 5);
+  });
+
+  it("scores unrelated speech as 0", () => {
+    expect(pronunciationScore("Dhanyavaad", "good morning")).toBe(0);
+    expect(pronunciationScore("Dhanyavaad", "")).toBe(0);
+  });
+});

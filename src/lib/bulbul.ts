@@ -102,6 +102,24 @@ const SARVAM_MAX_CHARS = 2500;
 /** Speaking speed: 1 is Sarvam's normal pace, lower is slower. Slowed so learners can follow each word. */
 const SPEECH_PACE = 0.75;
 
+/** Bulbul v4 Flash, Sarvam's newest text-to-speech model, with one narrator voice per language. */
+const TTS_MODEL = "bulbul:v4-flash";
+
+/** A narration voice for each language, from the Bulbul v4 Flash persona catalog. */
+const VOICE_BY_LANGUAGE: Record<SpeechLanguageCode, string> = {
+  "en-IN": "ishita_en_stories",
+  "hi-IN": "ishita_hi_edtech",
+  "bn-IN": "roopa_bn_conversational",
+  "gu-IN": "pooja_gu_conversational",
+  "kn-IN": "chaitra_kn_narration",
+  "ml-IN": "anagha_ml_companion",
+  "mr-IN": "mrunal_mr_narration",
+  "od-IN": "jyotirmayee_or_edtech",
+  "pa-IN": "harpreet_pa_narration",
+  "ta-IN": "meenakshi_ta_narration",
+  "te-IN": "mounika_te_narration",
+};
+
 const languageCodes = SPEECH_LANGUAGES.map((language) => language.code) as [string, ...string[]];
 
 const speakInput = z.object({
@@ -145,8 +163,9 @@ export const speakWithBulbul = createServerFn({ method: "POST" })
       body: JSON.stringify({
         text: data.text,
         language_code: data.languageCode,
-        model: "bulbul:v3",
-        speaker: "ishita",
+        model: TTS_MODEL,
+        speaker:
+          (VOICE_BY_LANGUAGE as Record<string, string>)[data.languageCode] ?? "ishita_en_stories",
         pace: SPEECH_PACE,
         output_audio_codec: "mp3",
         enable_preprocessing: true,
