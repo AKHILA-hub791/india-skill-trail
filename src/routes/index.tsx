@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Check, RotateCcw } from "lucide-react";
 
 import { GuruChat } from "@/components/GuruChat";
 import { IndiaMap, type PinStatus } from "@/components/IndiaMap";
 import { PlacePanel } from "@/components/PlacePanel";
+import { SarvamStudio } from "@/components/SarvamStudio";
 import { VoiceAgentWidget } from "@/components/VoiceAgentWidget";
 import { Button } from "@/components/ui/button";
 import { Progress as ProgressBar } from "@/components/ui/progress";
@@ -41,8 +42,12 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { progress, learn, reset } = useProgress();
   const [selected, setSelected] = useState<number | null>(null);
+  const [studioOpen, setStudioOpen] = useState(false);
 
-  const statuses = useMemo<PinStatus[]>(() => PLACE_IDS.map((id) => placeStatus(progress, id)), [progress]);
+  const statuses = useMemo<PinStatus[]>(
+    () => PLACE_IDS.map((id) => placeStatus(progress, id)),
+    [progress],
+  );
   const current = currentPlaceIndex(progress, PLACE_IDS);
   const doneCount = completedPlaces(progress, PLACE_IDS);
   const learnedCount = totalLearned(progress, PLACE_IDS);
@@ -61,7 +66,8 @@ function Index() {
             Bharat <span className="text-primary">Quest</span>
           </h1>
           <p className="mt-1 hidden truncate text-sm text-muted-foreground sm:block">
-            Pick any state and learn its cooking, language, farming, dance and fighting art or sport.
+            Pick any state and learn its cooking, language, farming, dance and fighting art or
+            sport.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
@@ -71,8 +77,8 @@ function Index() {
             </p>
             <ProgressBar value={(learnedCount / totalSkills) * 100} className="mt-1.5 h-2" />
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/studio">Studio</Link>
+          <Button variant="outline" size="sm" onClick={() => setStudioOpen(true)}>
+            Studio
           </Button>
           <Button
             variant="ghost"
@@ -128,9 +134,7 @@ function Index() {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{place.name}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    {count}/5 skills
-                  </span>
+                  <span className="block text-xs text-muted-foreground">{count}/5 skills</span>
                 </span>
               </button>
             );
@@ -150,6 +154,7 @@ function Index() {
       />
 
       <GuruChat placeName={selectedPlace?.name} />
+      <SarvamStudio open={studioOpen} onOpenChange={setStudioOpen} />
       <VoiceAgentWidget />
     </div>
   );

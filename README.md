@@ -41,10 +41,10 @@ SARVAM_API_KEY=...
 | Phrasebook → mic button | Saaras v4 (speech to text) | "Say it" — hears a phrase and scores how close it was | `src/lib/saaras.ts` |
 | "Ask the Guru" chat button | Sarvam 105B (chat) | A guide that answers questions about the trail | `src/lib/guru.ts` |
 | Chat mic button | Saaras v4 | Turns a spoken question into text | `src/lib/saaras.ts` |
-| `/studio` → Scan a page | Sarvam Vision (Document AI) | Reads a photo, scan or PDF into text | `src/lib/vision.ts` |
-| `/studio` → Translate a document | Document Translation | Translates a PDF/Word/sheet/slides file, layout kept | `src/lib/doc-translate.ts` |
-| `/studio` → Dub a video | Dubbing (Content Studio) | Dubs a short clip with the speaker's voice, plus SRT | `src/lib/dubbing.ts` |
-| `/studio` → Your voice | Instant Voice Cloning | Speaks a line in the traveller's own voice | `src/lib/voice-clone.ts` |
+| Studio → Scan a page | Sarvam Vision (Document AI) | Reads a photo, scan or PDF into text | `src/lib/vision.ts` |
+| Studio → Translate a document | Document Translation | Translates a PDF/Word/sheet/slides file, layout kept | `src/lib/doc-translate.ts` |
+| Studio → Dub a video | Dubbing (Content Studio) | Dubs a short clip with the speaker's voice, plus SRT | `src/lib/dubbing.ts` |
+| Studio → Your voice | Instant Voice Cloning | Speaks a line in the traveller's own voice | `src/lib/voice-clone.ts` |
 | Floating voice-agent widget | Voice Agents (Samvaad) | Optional call/chat widget | `src/components/VoiceAgentWidget.tsx` |
 
 The Voice Agents widget stays off until its four ids from the Voice Agents dashboard (Deploy with
