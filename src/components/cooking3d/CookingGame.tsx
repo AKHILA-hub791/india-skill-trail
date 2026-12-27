@@ -4,10 +4,9 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 import { Button } from "@/components/ui/button";
+import type { Dish, DishIngredient } from "@/data/dishes";
 import {
   INITIAL_COOKING_STATE,
-  ROGAN_JOSH_INGREDIENTS,
-  ROGAN_JOSH_STEPS,
   currentStep,
   finishSimmer,
   remainingIngredients,
@@ -22,19 +21,19 @@ import { cn } from "@/lib/utils";
 import {
   clothTexture,
   grainTexture,
-  meatTexture,
   steelRoughnessTexture,
   tileTexture,
   woodTexture,
 } from "./textures";
 
 /**
- * "Cook it in 3D" — the Rogan Josh cooking game for Kashmir.
+ * "Cook it in 3D" — the cooking game for a dish: a three.js kitchen counter.
  *
- * A three.js scene of a kitchen counter: the traveller taps the ingredient the
- * step asks for, it drops into the pot, then stirs with the spoon and simmers
- * over the flame. The rules live in src/lib/cooking-game.ts and are tested there;
- * this file only draws them.
+ * The traveller lights the gas stove at its knob, taps the ingredient the step
+ * asks for, pours the oil by lifting and tilting the bottle, stirs with the
+ * spoon and turns the flame down to simmer. The dish (its ingredients and
+ * steps) comes from src/data/dishes.ts; the rules live in src/lib/cooking-game.ts
+ * and are tested there; this file only draws them.
  */
 
 const LABEL_WIDTH = 1.7;
@@ -74,11 +73,6 @@ type KitchenKit = {
   wood: THREE.CanvasTexture;
   tiles: THREE.CanvasTexture;
   steelRoughness: THREE.CanvasTexture;
-  meat: THREE.CanvasTexture;
-  chilli: THREE.CanvasTexture;
-  fennel: THREE.CanvasTexture;
-  ginger: THREE.CanvasTexture;
-  yogurt: THREE.CanvasTexture;
   cardamom: THREE.CanvasTexture;
   cloth: THREE.CanvasTexture;
 };
@@ -88,17 +82,16 @@ function makeKitchenKit(): KitchenKit {
     wood: woodTexture(),
     tiles: tileTexture(),
     steelRoughness: steelRoughnessTexture(),
-    meat: meatTexture(),
-    chilli: grainTexture("#c22a1a", "#8e1a0f"),
-    fennel: grainTexture("#a9b86a", "#7f8f45"),
-    ginger: grainTexture("#c79a5b", "#a87c40"),
-    yogurt: grainTexture("#fbf8f1", "#e4ddd0"),
     cardamom: grainTexture("#6f8a3a", "#4f6a24"),
     cloth: clothTexture(),
   };
 }
 
 const CERAMIC = 0xf4efe6;
+
+function cssColor(color: number): string {
+  return `#${color.toString(16).padStart(6, "0")}`;
+}
 
 function ceramicMaterial(): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
@@ -109,8 +102,8 @@ function ceramicMaterial(): THREE.MeshStandardMaterial {
   });
 }
 
-/** A small ceramic bowl holding a mound of powder or paste. */
-function makeBowl(powderMap: THREE.Texture, powderColor = 0xffffff): THREE.Group {
+/** A small ceramic bowl holding a mound of powder or chopped food. */
+function makeBowl(color: number): THREE.Group {
   const group = new THREE.Group();
 
   const bowlProfile = [
@@ -123,26 +116,26 @@ function makeBowl(powderMap: THREE.Texture, powderColor = 0xffffff): THREE.Group
   const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlProfile, 32), ceramicMaterial());
   group.add(bowl);
 
-  const powder = new THREE.Mesh(
+  const pile = new THREE.Mesh(
     new THREE.SphereGeometry(0.31, 24, 16),
     new THREE.MeshStandardMaterial({
-      color: powderColor,
-      map: powderMap,
+      color: 0xffffff,
+      map: grainTexture(cssColor(color), "rgba(0, 0, 0, 0.35)"),
       roughness: 0.95,
     }),
   );
-  powder.scale.set(1, 0.45, 1);
-  powder.position.y = 0.33;
-  group.add(powder);
+  pile.scale.set(1, 0.45, 1);
+  pile.position.y = 0.33;
+  group.add(pile);
 
   return group;
 }
 
-/** A glass bottle of mustard oil with a label and a dark cap. */
-function makeOilBottle(): THREE.Group {
+/** A glass bottle of oil with a label and a dark cap. */
+function makeOilBottle(color: number): THREE.Group {
   const group = new THREE.Group();
   const glass = new THREE.MeshPhysicalMaterial({
-    color: 0xd9a21b,
+    color,
     roughness: 0.12,
     metalness: 0,
     transparent: true,
@@ -181,8 +174,8 @@ function makeOilBottle(): THREE.Group {
   return group;
 }
 
-/** A wooden board with chunks of lamb and two bone ends. */
-function makeLambPieces(kit: KitchenKit): THREE.Group {
+/** A wooden board with pieces of the main ingredient, coloured for that food. */
+function makeChunkBoard(kit: KitchenKit, color: number): THREE.Group {
   const group = new THREE.Group();
 
   const board = new THREE.Mesh(
@@ -192,7 +185,7 @@ function makeLambPieces(kit: KitchenKit): THREE.Group {
   board.position.y = 0.035;
   group.add(board);
 
-  const meat = new THREE.MeshStandardMaterial({ map: kit.meat, roughness: 0.75 });
+  const food = new THREE.MeshStandardMaterial({ color, roughness: 0.75 });
   const chunks: [number, number, number, number][] = [
     [-0.22, 0.2, 0.1, 0.19],
     [0.05, 0.22, -0.12, 0.17],
@@ -201,30 +194,18 @@ function makeLambPieces(kit: KitchenKit): THREE.Group {
     [0.18, 0.19, -0.22, 0.15],
   ];
   for (const [x, y, z, radius] of chunks) {
-    const chunk = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), meat);
+    const chunk = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), food);
     chunk.position.set(x, y, z);
     chunk.scale.set(1.15, 0.8, 1);
     chunk.rotation.set(x * 3, y * 5, z * 4);
     group.add(chunk);
   }
 
-  const bone = new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.5 });
-  const bones: [number, number][] = [
-    [-0.3, -0.2],
-    [0.32, 0.05],
-  ];
-  for (const [x, z] of bones) {
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 10), bone);
-    stick.rotation.z = Math.PI / 2.4;
-    stick.position.set(x, 0.18, z);
-    group.add(stick);
-  }
-
   return group;
 }
 
 /** A tray of whole spices: green cardamom pods, cinnamon sticks and cloves. */
-function makeWholeSpices(kit: KitchenKit): THREE.Group {
+function makeSpiceTray(kit: KitchenKit): THREE.Group {
   const group = new THREE.Group();
 
   const tray = new THREE.Mesh(
@@ -281,47 +262,12 @@ function makeWholeSpices(kit: KitchenKit): THREE.Group {
   return group;
 }
 
-/** A bowl of red chilli powder with two dried chillies on top. */
-function makeChilliBowl(kit: KitchenKit): THREE.Group {
-  const group = makeBowl(kit.chilli);
-  const chilliMaterial = new THREE.MeshStandardMaterial({ color: 0x9c1b12, roughness: 0.55 });
-  const chillies: [number, number, number][] = [
-    [-0.1, 0.06, 0.5],
-    [0.12, -0.04, -0.4],
-  ];
-  for (const [x, z, turn] of chillies) {
-    const chilli = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 10), chilliMaterial);
-    chilli.rotation.z = Math.PI / 2;
-    chilli.rotation.y = turn;
-    chilli.position.set(x, 0.4, z);
-    group.add(chilli);
-  }
-  return group;
-}
-
-/** A bowl of whisked yogurt with a swirl on top. */
-function makeYogurtBowl(kit: KitchenKit): THREE.Group {
-  const group = makeBowl(kit.yogurt);
-  const swirl = new THREE.Mesh(
-    new THREE.TorusGeometry(0.16, 0.03, 10, 28),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }),
-  );
-  swirl.rotation.x = Math.PI / 2;
-  swirl.position.y = 0.46;
-  group.add(swirl);
-  return group;
-}
-
-/** The 3D model for an ingredient: real-looking food, not a bare shape. */
-function makeIngredientModel(id: string, kit: KitchenKit): THREE.Group {
-  if (id === "oil") return makeOilBottle();
-  if (id === "lamb") return makeLambPieces(kit);
-  if (id === "spices") return makeWholeSpices(kit);
-  if (id === "chilli") return makeChilliBowl(kit);
-  if (id === "fennel") return makeBowl(kit.fennel);
-  if (id === "ginger") return makeBowl(kit.ginger);
-  if (id === "yogurt") return makeYogurtBowl(kit);
-  return makeBowl(kit.ginger);
+/** The 3D model for an ingredient, chosen by how it looks. */
+function makeIngredientModel(ingredient: DishIngredient, kit: KitchenKit): THREE.Group {
+  if (ingredient.look === "oil") return makeOilBottle(ingredient.color);
+  if (ingredient.look === "chunks") return makeChunkBoard(kit, ingredient.color);
+  if (ingredient.look === "spices") return makeSpiceTray(kit);
+  return makeBowl(ingredient.color);
 }
 
 type SceneHandlers = {
@@ -360,7 +306,11 @@ type Tween = {
 
 const POT_MOUTH = new THREE.Vector3(0, 1.9, 0);
 
-function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandlers }): SceneApi {
+function buildScene(
+  canvas: HTMLCanvasElement,
+  handlers: { current: SceneHandlers },
+  dish: Dish,
+): SceneApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -369,6 +319,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   renderer.toneMappingExposure = 1.05;
 
   const kit = makeKitchenKit();
+  const oilId = dish.ingredients.find((item) => item.look === "oil")?.id ?? "oil";
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf3e3c4);
@@ -596,9 +547,9 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   const ingredients = new Map<string, IngredientNode>();
   const clickables: THREE.Object3D[] = [knob, knobTwo, spoon];
 
-  ROGAN_JOSH_INGREDIENTS.forEach((ingredient, index) => {
+  dish.ingredients.forEach((ingredient, index) => {
     const group = new THREE.Group();
-    group.add(makeIngredientModel(ingredient.id, kit));
+    group.add(makeIngredientModel(ingredient, kit));
     group.traverse((child) => {
       const mesh = child as THREE.Mesh;
       if (mesh.isMesh) {
@@ -715,7 +666,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     const hit = pick(event);
     if (!hit) return;
     // The lifted oil bottle: press and drag sideways to tilt it over the pot.
-    if (hit.ingredientId === "oil" && oilStage === "lifted") {
+    if (hit.ingredientId === oilId && oilStage === "lifted") {
       oilDragStartX = event.clientX;
       // Keep receiving moves even if the pointer leaves the canvas.
       try {
@@ -809,7 +760,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
 
     ingredients.forEach((node, id) => {
       // The oil bottle is driven by the pour animation while it is lifted.
-      if (id === "oil" && oilStage !== "idle") return;
+      if (id === oilId && oilStage !== "idle") return;
       const active = highlighted.has(id);
       node.group.position.y = node.home.y + (active ? 0.08 + Math.sin(time * 4) * 0.08 : 0);
       const scale = active ? 1 + Math.sin(time * 5) * 0.05 : 1;
@@ -863,7 +814,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     });
 
     // The oil bottle: lift it over the pot, tilt it, pour, then set it back down.
-    const oilNode = ingredients.get("oil");
+    const oilNode = ingredients.get(oilId);
     if (oilNode && oilStage !== "idle") {
       if (oilStage === "lifting") {
         oilNode.group.position.lerp(oilLiftPoint, 0.12);
@@ -925,7 +876,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
       oilStage = "lifting";
       oilTilt = 0;
       oilTiltTarget = 0;
-      const oilNode = ingredients.get("oil");
+      const oilNode = ingredients.get(oilId);
       if (oilNode) oilNode.label.visible = false;
     },
     pourOil() {
@@ -1003,7 +954,8 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   return api;
 }
 
-export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
+export function CookingGame({ dish, onCorrect }: { dish: Dish; onCorrect: () => void }) {
+  const oilId = dish.ingredients.find((item) => item.look === "oil")?.id ?? "oil";
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const apiRef = useRef<SceneApi | null>(null);
   const handlersRef = useRef<SceneHandlers>({
@@ -1034,9 +986,9 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
   }, []);
 
   const startSimmer = useCallback(() => {
-    const step = currentStep(stateRef.current);
+    const step = currentStep(stateRef.current, dish);
     if (!step?.simmerSeconds || stateRef.current.simmered) {
-      apply(finishSimmer(stateRef.current));
+      apply(finishSimmer(stateRef.current, dish));
       return;
     }
     if (simmerTimer.current !== null) return;
@@ -1045,34 +997,34 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
     simmerTimer.current = window.setTimeout(() => {
       simmerTimer.current = null;
       setSimmering(false);
-      apply(finishSimmer(stateRef.current));
+      apply(finishSimmer(stateRef.current, dish));
     }, step.simmerSeconds * 1000);
-  }, [apply]);
+  }, [apply, dish]);
 
   handlersRef.current = {
     onIngredient: (id) => {
       const current = stateRef.current;
       // The oil is poured, not dropped in: lift the bottle and let the traveller tilt it.
       if (
-        id === "oil" &&
-        !current.added.includes("oil") &&
-        Boolean(currentStep(current)?.needs.includes("oil"))
+        id === oilId &&
+        !current.added.includes(oilId) &&
+        Boolean(currentStep(current, dish)?.needs.includes(oilId))
       ) {
         apiRef.current?.pickUpOil();
         apiRef.current?.pourOil();
         setMessage("Lift the oil bottle over the pot, then drag sideways to tilt it and pour.");
         return;
       }
-      apply(tapIngredient(current, id));
+      apply(tapIngredient(current, dish, id));
     },
-    onOilPoured: () => apply(tapIngredient(stateRef.current, "oil")),
+    onOilPoured: () => apply(tapIngredient(stateRef.current, dish, oilId)),
     onStir: () => {
-      const result = stirPot(stateRef.current);
+      const result = stirPot(stateRef.current, dish);
       if (result.ok) apiRef.current?.stir();
       apply(result);
     },
     onGas: () => {
-      const result = turnGas(stateRef.current);
+      const result = turnGas(stateRef.current, dish);
       apply(result);
       if (result.ok && result.state.gas === "low") startSimmer();
     },
@@ -1085,7 +1037,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
 
     let api: SceneApi;
     try {
-      api = buildScene(canvas, handlersRef);
+      api = buildScene(canvas, handlersRef, dish);
     } catch {
       setWebglError(true);
       return;
@@ -1096,7 +1048,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
       api.dispose();
       apiRef.current = null;
     };
-  }, []);
+  }, [dish]);
 
   // Push the game state into the scene.
   useEffect(() => {
@@ -1105,16 +1057,16 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
 
     for (const id of state.added) {
       // The oil bottle pours from its own spot and goes back; it does not fly into the pot.
-      if (id === "oil") continue;
+      if (id === oilId) continue;
       if (!addedRef.current.includes(id)) api.addToPot(id);
     }
     addedRef.current = state.added;
 
-    api.highlight(remainingIngredients(state));
+    api.highlight(remainingIngredients(state, dish));
     api.setGas(state.gas);
     api.setSteam(state.gas === "low" || state.done);
     if (state.done) api.setDone();
-  }, [state]);
+  }, [state, dish, oilId]);
 
   useEffect(
     () => () => {
@@ -1136,8 +1088,8 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
     setMessage("Turn the stove knob to light the gas.");
   }
 
-  const step = currentStep(state);
-  const remaining = remainingIngredients(state);
+  const step = currentStep(state, dish);
+  const remaining = remainingIngredients(state, dish);
 
   return (
     <div className="space-y-4">
@@ -1152,7 +1104,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
       </div>
 
       <ol className="space-y-2">
-        {ROGAN_JOSH_STEPS.map((item, index) => {
+        {dish.steps.map((item, index) => {
           const complete = state.done || index < state.stepIndex;
           const active = !state.done && index === state.stepIndex;
           return (
@@ -1187,7 +1139,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
       </p>
 
       <div className="flex flex-wrap gap-2">
-        {ROGAN_JOSH_INGREDIENTS.map((ingredient) => {
+        {dish.ingredients.map((ingredient) => {
           const needed = remaining.includes(ingredient.id);
           const used = state.added.includes(ingredient.id);
           return (
@@ -1206,7 +1158,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
           size="sm"
           variant="outline"
           disabled={!step?.stir || state.stirred || state.done}
-          onClick={() => apply(stirPot(stateRef.current))}
+          onClick={() => apply(stirPot(stateRef.current, dish))}
         >
           Stir
         </Button>

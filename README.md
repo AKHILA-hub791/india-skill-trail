@@ -59,11 +59,14 @@ VITE_SARVAM_AGENT_WORKSPACE_ID=...
 
 ## 3D cooking game
 
-Kashmir's Rogan Josh cooking lesson is played in 3D (three.js) instead of read-and-quiz:
-turn the stove knob to light the gas, tap the ingredient the step asks for on the counter,
-lift the oil bottle and drag sideways to tilt and pour it, stir with the spoon, then turn
-the knob down to low and let it simmer. Finishing it marks the cooking skill learned.
+Every place's cooking lesson is played in 3D (three.js) instead of read-and-quiz. Each state
+has five authentic dishes of its own to pick from (`src/data/dishes.ts`); pick one, turn the
+stove knob to light the gas, tap the ingredient each step asks for, lift and tilt the oil
+bottle to pour, stir with the spoon, then turn the flame down to low and let it simmer.
+Finishing a dish marks the cooking skill learned.
 
+- Dishes (five per state): `src/data/dishes.ts`
 - Rules and steps: `src/lib/cooking-game.ts` (tested in `src/test/cooking-game.test.ts`)
-- The scene and the React panel: `src/components/cooking3d/RoganJoshGame.tsx`
-- Wired in from `src/components/PlacePanel.tsx` when the place is Kashmir and the skill is cooking
+- The scene and the game panel: `src/components/cooking3d/CookingGame.tsx`
+- Dish picker and the cooking tab: `src/components/cooking3d/CookingSection.tsx`, wired from
+  `src/components/PlacePanel.tsx`
