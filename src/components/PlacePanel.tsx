@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { CookingSection } from "@/components/cooking3d/CookingSection";
+import { FightGame } from "@/components/fighting3d/FightGame";
 import { Button } from "@/components/ui/button";
 import { SayItButton } from "@/components/SayItButton";
 import { TranslateLesson } from "@/components/TranslateLesson";
@@ -137,6 +138,7 @@ export function PlacePanel({
               pointsLabel={skillMeta(place, active).pointsLabel}
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
+              fightingGame={active === "fighting"}
               done={learned.includes(active)}
               onCorrect={() => onLearn(active)}
             />
@@ -195,6 +197,7 @@ function LessonView({
   pointsLabel,
   phrasebook,
   cookingGame,
+  fightingGame,
   done,
   onCorrect,
 }: {
@@ -204,6 +207,8 @@ function LessonView({
   phrasebook: PhraseGroup[] | null;
   /** The cooking lesson is played as the 3D game (five dishes of the place) instead of the quiz. */
   cookingGame: boolean;
+  /** The fighting lesson is played as the 3D training drill instead of the quiz. */
+  fightingGame: boolean;
   done: boolean;
   onCorrect: () => void;
 }) {
@@ -236,6 +241,8 @@ function LessonView({
 
       {cookingGame ? (
         <CookingSection placeId={placeId} onCorrect={onCorrect} />
+      ) : fightingGame ? (
+        <FightGame art={lesson.title} onCorrect={onCorrect} />
       ) : (
         <>
           {phrasebook ? (
