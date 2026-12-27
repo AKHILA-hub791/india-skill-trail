@@ -9,6 +9,8 @@
 export type CookingIngredient = {
   id: string;
   label: string;
+  /** Short name for the 3D scene, where the full label would not fit. */
+  short: string;
   /** The step this ingredient belongs to (0-based). */
   step: number;
 };
@@ -25,13 +27,13 @@ export type CookingStep = {
 };
 
 export const ROGAN_JOSH_INGREDIENTS: CookingIngredient[] = [
-  { id: "oil", label: "Mustard oil", step: 0 },
-  { id: "lamb", label: "Lamb pieces", step: 0 },
-  { id: "spices", label: "Whole spices", step: 0 },
-  { id: "chilli", label: "Kashmiri chilli powder", step: 1 },
-  { id: "fennel", label: "Fennel powder", step: 1 },
-  { id: "ginger", label: "Dry ginger powder", step: 1 },
-  { id: "yogurt", label: "Whisked yogurt", step: 2 },
+  { id: "oil", label: "Mustard oil", short: "Mustard oil", step: 0 },
+  { id: "lamb", label: "Lamb pieces", short: "Lamb", step: 0 },
+  { id: "spices", label: "Whole spices", short: "Whole spices", step: 0 },
+  { id: "chilli", label: "Kashmiri chilli powder", short: "Chilli powder", step: 1 },
+  { id: "fennel", label: "Fennel powder", short: "Fennel powder", step: 1 },
+  { id: "ginger", label: "Dry ginger powder", short: "Ginger powder", step: 1 },
+  { id: "yogurt", label: "Whisked yogurt", short: "Whisked yogurt", step: 2 },
 ];
 
 export const ROGAN_JOSH_STEPS: CookingStep[] = [

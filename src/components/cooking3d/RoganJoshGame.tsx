@@ -26,22 +26,13 @@ import { cn } from "@/lib/utils";
  * this file only draws them.
  */
 
-type IngredientShape = "bottle" | "box" | "cluster" | "cone" | "cup";
-
-const INGREDIENT_LOOK: Record<string, { shape: IngredientShape; color: number }> = {
-  oil: { shape: "bottle", color: 0xe0a81a },
-  lamb: { shape: "box", color: 0x8d4a2f },
-  spices: { shape: "cluster", color: 0x4a5d23 },
-  chilli: { shape: "cone", color: 0xd62828 },
-  fennel: { shape: "cone", color: 0x9fbf5a },
-  ginger: { shape: "box", color: 0xc79a5b },
-  yogurt: { shape: "cup", color: 0xfaf7f2 },
-};
+const LABEL_WIDTH = 1.7;
+const LABEL_HEIGHT = 0.42;
 
 /** Where each ingredient sits on the counter: three left, three right, one at the front. */
 function ingredientPosition(index: number): [number, number, number] {
-  if (index < 3) return [-4.8 + index * 1.3, 0.05, 1.7];
-  if (index < 6) return [2.2 + (index - 3) * 1.3, 0.05, 1.7];
+  if (index < 3) return [-4.7 + index * 1.5, 0.05, 1.7];
+  if (index < 6) return [1.7 + (index - 3) * 1.5, 0.05, 1.7];
   return [0, 0.05, 3.2];
 }
 
@@ -63,36 +54,223 @@ function makeLabelSprite(text: string): THREE.Sprite {
   texture.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
   const sprite = new THREE.Sprite(material);
-  sprite.scale.set(2.2, 0.55, 1);
+  sprite.scale.set(LABEL_WIDTH, LABEL_HEIGHT, 1);
   return sprite;
 }
 
-function makeIngredientMesh(shape: IngredientShape, color: number): THREE.Mesh {
-  const material = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+/** A small bowl holding a mound of powder or paste. */
+function makeBowl(powderColor: number): THREE.Group {
+  const group = new THREE.Group();
 
-  if (shape === "bottle") {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.8, 16), material);
-    mesh.position.y = 0.4;
-    return mesh;
+  const bowlMaterial = new THREE.MeshStandardMaterial({
+    color: 0xf2ede4,
+    roughness: 0.5,
+    side: THREE.DoubleSide,
+  });
+  const bowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.36, 0.26, 0.3, 24, 1, true),
+    bowlMaterial,
+  );
+  bowl.position.y = 0.15;
+  group.add(bowl);
+
+  const base = new THREE.Mesh(
+    new THREE.CircleGeometry(0.26, 24),
+    new THREE.MeshStandardMaterial({ color: 0xf2ede4, roughness: 0.5 }),
+  );
+  base.rotation.x = -Math.PI / 2;
+  base.position.y = 0.01;
+  group.add(base);
+
+  const powder = new THREE.Mesh(
+    new THREE.SphereGeometry(0.3, 20, 14),
+    new THREE.MeshStandardMaterial({ color: powderColor, roughness: 0.95 }),
+  );
+  powder.scale.set(1, 0.5, 1);
+  powder.position.y = 0.3;
+  group.add(powder);
+
+  return group;
+}
+
+/** A glass bottle of mustard oil with a label and a dark cap. */
+function makeOilBottle(): THREE.Group {
+  const group = new THREE.Group();
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0xd9a21b,
+    roughness: 0.15,
+    metalness: 0.05,
+  });
+
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.72, 20), glass);
+  body.position.y = 0.36;
+  group.add(body);
+
+  const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 12), glass);
+  shoulder.scale.set(1, 0.6, 1);
+  shoulder.position.y = 0.72;
+  group.add(shoulder);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.22, 14), glass);
+  neck.position.y = 0.92;
+  group.add(neck);
+
+  const cap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.1, 0.09, 14),
+    new THREE.MeshStandardMaterial({ color: 0x2f2a26, roughness: 0.6 }),
+  );
+  cap.position.y = 1.07;
+  group.add(cap);
+
+  const label = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 0.24, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0xf7efd8, roughness: 0.8 }),
+  );
+  label.position.set(0, 0.45, 0.245);
+  group.add(label);
+
+  return group;
+}
+
+/** A wooden board with chunks of lamb and two bone ends. */
+function makeLambPieces(): THREE.Group {
+  const group = new THREE.Group();
+
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(0.95, 0.07, 0.75),
+    new THREE.MeshStandardMaterial({ color: 0xb07a45, roughness: 0.9 }),
+  );
+  board.position.y = 0.035;
+  group.add(board);
+
+  const meat = new THREE.MeshStandardMaterial({ color: 0x8a3d2b, roughness: 0.85 });
+  const chunks: [number, number, number, number][] = [
+    [-0.22, 0.2, 0.1, 0.19],
+    [0.05, 0.22, -0.12, 0.17],
+    [0.24, 0.2, 0.14, 0.16],
+    [-0.05, 0.2, 0.2, 0.15],
+    [0.18, 0.19, -0.22, 0.15],
+  ];
+  for (const [x, y, z, radius] of chunks) {
+    const chunk = new THREE.Mesh(new THREE.SphereGeometry(radius, 14, 10), meat);
+    chunk.position.set(x, y, z);
+    chunk.scale.set(1.15, 0.8, 1);
+    group.add(chunk);
   }
-  if (shape === "cone") {
-    const mesh = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 16), material);
-    mesh.position.y = 0.35;
-    return mesh;
+
+  const bone = new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.6 });
+  const bones: [number, number][] = [
+    [-0.3, -0.2],
+    [0.32, 0.05],
+  ];
+  for (const [x, z] of bones) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 8), bone);
+    stick.rotation.z = Math.PI / 2.4;
+    stick.position.set(x, 0.18, z);
+    group.add(stick);
   }
-  if (shape === "cup") {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.26, 0.6, 20), material);
-    mesh.position.y = 0.3;
-    return mesh;
+
+  return group;
+}
+
+/** A tray of whole spices: green cardamom pods, cinnamon sticks and cloves. */
+function makeWholeSpices(): THREE.Group {
+  const group = new THREE.Group();
+
+  const tray = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.36, 0.08, 24),
+    new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.8 }),
+  );
+  tray.position.y = 0.04;
+  group.add(tray);
+
+  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x6f8a3a, roughness: 0.7 });
+  const pods: [number, number][] = [
+    [-0.16, 0.1],
+    [0.02, -0.12],
+    [0.18, 0.12],
+    [-0.04, 0.18],
+  ];
+  for (const [x, z] of pods) {
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), podMaterial);
+    pod.scale.set(1.4, 0.85, 0.9);
+    pod.position.set(x, 0.14, z);
+    group.add(pod);
   }
-  if (shape === "cluster") {
-    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 0), material);
-    mesh.position.y = 0.36;
-    return mesh;
+
+  const cinnamonMaterial = new THREE.MeshStandardMaterial({ color: 0x8a4b24, roughness: 0.8 });
+  const sticks: [number, number, number][] = [
+    [-0.02, 0.02, 0.5],
+    [0.12, -0.1, -0.3],
+  ];
+  for (const [x, z, turn] of sticks) {
+    const stick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 0.42, 10),
+      cinnamonMaterial,
+    );
+    stick.rotation.z = Math.PI / 2;
+    stick.rotation.y = turn;
+    stick.position.set(x, 0.1, z);
+    group.add(stick);
   }
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), material);
-  mesh.position.y = 0.25;
-  return mesh;
+
+  const cloveMaterial = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.6 });
+  const cloves: [number, number][] = [
+    [-0.2, -0.14],
+    [0.08, 0.2],
+    [0.24, -0.16],
+  ];
+  for (const [x, z] of cloves) {
+    const clove = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.14, 6), cloveMaterial);
+    clove.rotation.z = Math.PI / 2.6;
+    clove.position.set(x, 0.1, z);
+    group.add(clove);
+  }
+
+  return group;
+}
+
+/** A bowl of red chilli powder with two dried chillies on top. */
+function makeChilliBowl(): THREE.Group {
+  const group = makeBowl(0xc22a1a);
+  const chilliMaterial = new THREE.MeshStandardMaterial({ color: 0x9c1b12, roughness: 0.6 });
+  const chillies: [number, number, number][] = [
+    [-0.1, 0.06, 0.5],
+    [0.12, -0.04, -0.4],
+  ];
+  for (const [x, z, turn] of chillies) {
+    const chilli = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 8), chilliMaterial);
+    chilli.rotation.z = Math.PI / 2;
+    chilli.rotation.y = turn;
+    chilli.position.set(x, 0.4, z);
+    group.add(chilli);
+  }
+  return group;
+}
+
+/** A bowl of whisked yogurt with a swirl on top. */
+function makeYogurtBowl(): THREE.Group {
+  const group = makeBowl(0xfbf8f1);
+  const swirl = new THREE.Mesh(
+    new THREE.TorusGeometry(0.16, 0.03, 8, 24),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }),
+  );
+  swirl.rotation.x = Math.PI / 2;
+  swirl.position.y = 0.46;
+  group.add(swirl);
+  return group;
+}
+
+/** The 3D model for an ingredient: real-looking food, not a bare shape. */
+function makeIngredientModel(id: string): THREE.Group {
+  if (id === "oil") return makeOilBottle();
+  if (id === "lamb") return makeLambPieces();
+  if (id === "spices") return makeWholeSpices();
+  if (id === "chilli") return makeChilliBowl();
+  if (id === "fennel") return makeBowl(0xa9b86a);
+  if (id === "ginger") return makeBowl(0xc79a5b);
+  if (id === "yogurt") return makeYogurtBowl();
+  return makeBowl(0xaa8844);
 }
 
 type SceneHandlers = {
@@ -191,6 +369,15 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   rim.position.y = 1.33;
   pot.add(rim);
 
+  for (const side of [-1, 1]) {
+    const handle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.3, 0.08, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x3b3b42, metalness: 0.8, roughness: 0.4 }),
+    );
+    handle.position.set(side * 1.22, 1.15, 0);
+    pot.add(handle);
+  }
+
   const contentsMaterial = new THREE.MeshStandardMaterial({ color: 0x7a3b1c, roughness: 0.8 });
   const contents = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1, 24), contentsMaterial);
   contents.position.y = 0.2;
@@ -236,15 +423,12 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   const clickables: THREE.Object3D[] = [flameGroup, spoon];
 
   ROGAN_JOSH_INGREDIENTS.forEach((ingredient, index) => {
-    const look = INGREDIENT_LOOK[ingredient.id] ?? {
-      shape: "box" as IngredientShape,
-      color: 0xaa8844,
-    };
     const group = new THREE.Group();
-    group.add(makeIngredientMesh(look.shape, look.color));
+    group.add(makeIngredientModel(ingredient.id));
 
-    const label = makeLabelSprite(ingredient.label);
-    label.position.set(0, 1.2, 0);
+    const label = makeLabelSprite(ingredient.short);
+    // Stagger the labels so neighbours on the counter do not overlap.
+    label.position.set(0, index % 2 === 0 ? 1.15 : 1.6, 0);
     group.add(label);
 
     const position = ingredientPosition(index);
@@ -373,7 +557,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
       const active = highlighted.has(id);
       node.group.position.y = node.home.y + (active ? 0.08 + Math.sin(time * 4) * 0.08 : 0);
       const scale = active ? 1 + Math.sin(time * 5) * 0.05 : 1;
-      node.label.scale.set(2.2 * scale, 0.55 * scale, 1);
+      node.label.scale.set(LABEL_WIDTH * scale, LABEL_HEIGHT * scale, 1);
     });
 
     // Ingredients on their way into the pot
