@@ -71,13 +71,14 @@ Finishing a dish marks the cooking skill learned.
 - Dish picker and the cooking tab: `src/components/cooking3d/CookingSection.tsx`, wired from
   `src/components/PlacePanel.tsx`
 
-## 3D fighting drill
+## 3D fighting game
 
-Each place's fighting art (or traditional sport) is played as a 3D training drill on a mud
-akhada: the traveller and a partner face each other, and the cue tells the traveller which
-move to make — take stance, guard, strike, block, salute. The figures act each move out;
-finishing the drill marks the skill learned.
+Each place's fighting art (or traditional sport) is a real-time 3D bout on a mud akhada. You
+move with WASD or the arrow keys (or the on-screen pad), punch with J, kick with K and hold L
+to block; the rival moves, blocks and fights back. Both fighters have health bars; win the
+bout to mark the skill learned.
 
-- Rules: `src/lib/fight-game.ts` (tested in `src/test/fight-game.test.ts`)
-- The arena and the panel: `src/components/fighting3d/FightGame.tsx`
+- Rules and numbers: `src/lib/fight-game.ts` (tested in `src/test/fight-game.test.ts`)
+- Fighter model and poses: `src/components/fighting3d/fighter-model.ts`
+- The arena, HUD and controls: `src/components/fighting3d/FightGame.tsx`
 - Wired in from `src/components/PlacePanel.tsx` when the skill is fighting
