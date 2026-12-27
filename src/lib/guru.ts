@@ -57,9 +57,9 @@ export const askGuru = createServerFn({ method: "POST" })
         model: GURU_MODEL,
         messages: [{ role: "system", content: system }, ...data.messages],
         temperature: 0.6,
-        // The model can spend tokens thinking before it writes; keep that short and
-        // leave enough room for the answer, or content comes back empty.
-        reasoning_effort: "low",
+        // sarvam-105b thinks before it writes by default, and that thinking comes out of
+        // max_tokens — so a short budget can leave the answer empty. Turn thinking off.
+        reasoning_effort: "none",
         max_tokens: 1200,
       }),
     });
