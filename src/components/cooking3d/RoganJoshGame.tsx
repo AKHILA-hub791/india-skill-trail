@@ -717,6 +717,12 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     // The lifted oil bottle: press and drag sideways to tilt it over the pot.
     if (hit.ingredientId === "oil" && oilStage === "lifted") {
       oilDragStartX = event.clientX;
+      // Keep receiving moves even if the pointer leaves the canvas.
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture is not available everywhere; the window listener below still works.
+      }
       return;
     }
     if (hit.ingredientId) handlers.current.onIngredient(hit.ingredientId);
@@ -760,6 +766,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
   canvas.addEventListener("pointercancel", onPointerUp);
+  window.addEventListener("pointerup", onPointerUp);
 
   // ---- sizing ----
   function resize() {
@@ -800,6 +807,8 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     knobTwo.rotation.z = knob.rotation.z;
 
     ingredients.forEach((node, id) => {
+      // The oil bottle is driven by the pour animation while it is lifted.
+      if (id === "oil" && oilStage !== "idle") return;
       const active = highlighted.has(id);
       node.group.position.y = node.home.y + (active ? 0.08 + Math.sin(time * 4) * 0.08 : 0);
       const scale = active ? 1 + Math.sin(time * 5) * 0.05 : 1;
@@ -976,6 +985,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("pointerup", onPointerUp);
       scene.traverse((object) => {
         const mesh = object as THREE.Mesh;
         mesh.geometry?.dispose?.();
