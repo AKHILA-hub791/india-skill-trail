@@ -732,7 +732,8 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
 
   function onPointerMove(event: PointerEvent) {
     if (oilDragStartX !== null) {
-      const drag = Math.max(0, event.clientX - oilDragStartX);
+      // Either direction tilts the bottle; it always leans towards the pot.
+      const drag = Math.abs(event.clientX - oilDragStartX);
       oilTiltTarget = Math.min(drag / 140, 1) * 1.4;
       return;
     }
@@ -872,7 +873,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
         }
       } else if (oilStage === "lifted" || oilStage === "pouring") {
         oilTilt += (oilTiltTarget - oilTilt) * 0.14;
-        oilNode.group.rotation.z = -oilTilt;
+        oilNode.group.rotation.z = oilTilt;
       }
 
       if (oilStage === "pouring") {
@@ -897,7 +898,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
         }
       } else if (oilStage === "returning") {
         oilTilt += (0 - oilTilt) * 0.16;
-        oilNode.group.rotation.z = -oilTilt;
+        oilNode.group.rotation.z = oilTilt;
         oilNode.group.position.lerp(oilNode.home, 0.14);
         if (oilNode.group.position.distanceTo(oilNode.home) < 0.05) {
           oilNode.group.position.copy(oilNode.home);
