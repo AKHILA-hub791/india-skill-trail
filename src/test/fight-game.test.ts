@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PLACES } from "@/data/places";
 import { advanceMatch, createMatch, distance, type Input, type Match } from "@/lib/fight-game";
 
 const NO_INPUT: Input = { moveX: 0, moveZ: 0, punch: false, kick: false, block: false };
@@ -89,5 +90,26 @@ describe("Fighting match", () => {
     const snapshot = JSON.stringify(match);
     advanceMatch(match, { ...NO_INPUT, punch: true }, 0.5);
     expect(JSON.stringify(match)).toBe(snapshot);
+  });
+});
+
+describe("Sports are not fought", () => {
+  it("marks Thoda (archery) and the other traditional sports as sports", () => {
+    const sports = PLACES.filter((place) => place.skills.fighting.kind === "sport").map(
+      (place) => place.skills.fighting.title,
+    );
+    expect(sports).toContain("Thoda");
+    expect(sports).toContain("Archery");
+    expect(sports).toContain("Kabaddi");
+    expect(sports.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it("keeps fighting arts out of the sports list", () => {
+    const arts = PLACES.filter((place) => place.skills.fighting.kind !== "sport").map(
+      (place) => place.skills.fighting.title,
+    );
+    expect(arts).toContain("Kalaripayattu");
+    expect(arts).toContain("Gatka");
+    expect(arts).not.toContain("Thoda");
   });
 });

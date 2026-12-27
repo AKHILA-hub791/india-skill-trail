@@ -138,7 +138,7 @@ export function PlacePanel({
               pointsLabel={skillMeta(place, active).pointsLabel}
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
-              fightingGame={active === "fighting"}
+              fightingGame={active === "fighting" && place.skills[active].kind !== "sport"}
               done={learned.includes(active)}
               onCorrect={() => onLearn(active)}
             />

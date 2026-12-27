@@ -82,7 +82,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "How do rouf dancers stand?",
-          options: ["In one large circle", "In two rows facing each other", "In pairs holding sticks"],
+          options: [
+            "In one large circle",
+            "In two rows facing each other",
+            "In pairs holding sticks",
+          ],
           answer: 1,
         },
       },
@@ -294,11 +298,7 @@ const ALL_PLACES: Place[] = [
         title: "Bengali (Bangla)",
         intro:
           "Bengali is known for its soft, rounded sound — many 'a' sounds become 'o'. It is the language of Rabindranath Tagore's poetry.",
-        points: [
-          "Nomoshkar — Hello",
-          "Kemon achho? — How are you?",
-          "Dhonnobad — Thank you",
-        ],
+        points: ["Nomoshkar — Hello", "Kemon achho? — How are you?", "Dhonnobad — Thank you"],
         quiz: {
           question: "What does 'Kemon achho?' mean?",
           options: ["Thank you", "What is your name?", "How are you?"],
@@ -535,7 +535,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "How do you get appam's lacy edge?",
-          options: ["Flip it twice", "Swirl the pan so batter climbs the sides", "Press it with a spoon"],
+          options: [
+            "Flip it twice",
+            "Swirl the pan so batter climbs the sides",
+            "Press it with a spoon",
+          ],
           answer: 1,
         },
       },
@@ -543,11 +547,7 @@ const ALL_PLACES: Place[] = [
         title: "Malayalam",
         intro:
           "Malayalam's rounded script is one of the most recognisable in India — and its name reads the same forwards and backwards in English.",
-        points: [
-          "Namaskaram — Hello",
-          "Sukhamano? — Are you well?",
-          "Nanni — Thank you",
-        ],
+        points: ["Namaskaram — Hello", "Sukhamano? — Are you well?", "Nanni — Thank you"],
         quiz: {
           question: "How do you ask 'Are you well?' in Malayalam?",
           options: ["Nanni", "Namaskaram", "Sukhamano?"],
@@ -731,7 +731,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "Why do apple trees need a cold winter?",
-          options: ["To kill the roots", "To make the fruit red", "To rest so they flower in spring"],
+          options: [
+            "To kill the roots",
+            "To make the fruit red",
+            "To rest so they flower in spring",
+          ],
           answer: 2,
         },
       },
@@ -751,6 +755,7 @@ const ALL_PLACES: Place[] = [
         },
       },
       fighting: {
+        kind: "sport",
         title: "Thoda",
         intro:
           "A contest of archery played at the Baisakhi fairs. Two groups face each other with bows, dancing and taunting, and take turns shooting blunt arrows at their rivals' legs.",
@@ -875,11 +880,7 @@ const ALL_PLACES: Place[] = [
         title: "Assamese",
         intro:
           "Assamese shares its script with Bengali, with a couple of letters of its own, and has a soft 'x' sound — a breathy 'kh' — that few other Indian languages use.",
-        points: [
-          "Nomoskar — Hello",
-          "Apuni kene ase? — How are you?",
-          "Dhonyobad — Thank you",
-        ],
+        points: ["Nomoskar — Hello", "Apuni kene ase? — How are you?", "Dhonyobad — Thank you"],
         quiz: {
           question: "How do you ask 'How are you?' in Assamese?",
           options: ["Kemiti achha?", "Sukhamano?", "Apuni kene ase?"],
@@ -965,7 +966,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "Why is Nagamese used?",
-          options: ["It is the oldest Naga language", "It lets different tribes talk to each other", "It is used only in songs"],
+          options: [
+            "It is the oldest Naga language",
+            "It lets different tribes talk to each other",
+            "It is used only in songs",
+          ],
           answer: 1,
         },
       },
@@ -980,7 +985,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "How does water reach the lower terraces?",
-          options: ["It is carried in pots", "Each terrace has its own well", "It flows down from the terrace above"],
+          options: [
+            "It is carried in pots",
+            "Each terrace has its own well",
+            "It flows down from the terrace above",
+          ],
           answer: 2,
         },
       },
@@ -1041,11 +1050,7 @@ const ALL_PLACES: Place[] = [
         title: "Mizo",
         intro:
           "Mizo is a tonal language written in the Roman alphabet, so you can read it straight away — though the tones take practice.",
-        points: [
-          "Chibai — Greetings",
-          "I dam em? — Are you well?",
-          "Ka lawm e — Thank you",
-        ],
+        points: ["Chibai — Greetings", "I dam em? — Are you well?", "Ka lawm e — Thank you"],
         quiz: {
           question: "How do you say thank you in Mizo?",
           options: ["Ka lawm e", "Chibai", "I dam em?"],
@@ -1063,7 +1068,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "Why is a jhum field left alone after harvest?",
-          options: ["It is too far to walk to", "So the soil and forest can recover", "It is used for grazing cattle"],
+          options: [
+            "It is too far to walk to",
+            "So the soil and forest can recover",
+            "It is used for grazing cattle",
+          ],
           answer: 1,
         },
       },
@@ -1093,7 +1102,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "How do you win a round of inbuan?",
-          options: ["Lift your opponent off the ground", "Push them out of the circle", "Pin their shoulders down"],
+          options: [
+            "Lift your opponent off the ground",
+            "Push them out of the circle",
+            "Pin their shoulders down",
+          ],
           answer: 0,
         },
       },
@@ -1116,7 +1129,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "What makes dalma different from plain dal?",
-          options: ["It is served cold", "Vegetables are cooked in with the lentils", "It has no spices"],
+          options: [
+            "It is served cold",
+            "Vegetables are cooked in with the lentils",
+            "It has no spices",
+          ],
           answer: 1,
         },
       },
@@ -1124,11 +1141,7 @@ const ALL_PLACES: Place[] = [
         title: "Odia",
         intro:
           "Odia letters are famously round. One explanation is that they were once written on palm leaves, where straight lines would have split the leaf.",
-        points: [
-          "Namaskar — Hello",
-          "Kemiti achha? — How are you?",
-          "Dhanyabad — Thank you",
-        ],
+        points: ["Namaskar — Hello", "Kemiti achha? — How are you?", "Dhanyabad — Thank you"],
         quiz: {
           question: "How do you ask 'How are you?' in Odia?",
           options: ["Kase aahat?", "Hegiddeera?", "Kemiti achha?"],
@@ -1373,11 +1386,7 @@ const ALL_PLACES: Place[] = [
         title: "Dakhni",
         intro:
           "Alongside Telugu, Hyderabad speaks Dakhni — a relaxed, witty cousin of Urdu and Hindi with words borrowed from Telugu and Marathi.",
-        points: [
-          "Hau — Yes",
-          "Nakko — No, I don't want it",
-          "Kaiku? — Why?",
-        ],
+        points: ["Hau — Yes", "Nakko — No, I don't want it", "Kaiku? — Why?"],
         quiz: {
           question: "What does 'nakko' mean?",
           options: ["Yes", "Come here", "No, I don't want it"],
@@ -1395,7 +1404,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "What happens when one tank overflows?",
-          options: ["The water fills the next tank", "The water is lost to the sea", "The bank is broken on purpose"],
+          options: [
+            "The water fills the next tank",
+            "The water is lost to the sea",
+            "The bank is broken on purpose",
+          ],
           answer: 0,
         },
       },
@@ -1456,11 +1469,7 @@ const ALL_PLACES: Place[] = [
         title: "Haryanvi",
         intro:
           "Haryanvi is blunt, quick and full of humour. It sounds tough to outsiders, but its speakers will tell you that is just how warmth sounds here.",
-        points: [
-          "Ram Ram — Hello",
-          "Ke haal sai? — How are you?",
-          "Theek sai — I am fine",
-        ],
+        points: ["Ram Ram — Hello", "Ke haal sai? — How are you?", "Theek sai — I am fine"],
         quiz: {
           question: "How do you greet someone in Haryanvi?",
           options: ["Khublei", "Ram Ram", "Vanakkam"],
@@ -1562,7 +1571,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "Why grow many crops in one field?",
-          options: ["It needs less land", "If one fails, the others still give food", "They all ripen on the same day"],
+          options: [
+            "It needs less land",
+            "If one fails, the others still give food",
+            "They all ripen on the same day",
+          ],
           answer: 1,
         },
       },
@@ -1791,11 +1804,7 @@ const ALL_PLACES: Place[] = [
         title: "Kokborok",
         intro:
           "Kokborok is the language of the Tripuri people — 'kok' means language and 'borok' means people.",
-        points: [
-          "Khulumkha — Hello",
-          "Nwng bahai tong? — How are you?",
-          "Hambai — Thank you",
-        ],
+        points: ["Khulumkha — Hello", "Nwng bahai tong? — How are you?", "Hambai — Thank you"],
         quiz: {
           question: "What does 'Kokborok' mean?",
           options: ["Language of the people", "Land of water", "Song of the hills"],
@@ -1912,7 +1921,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "What is Wangala also called?",
-          options: ["The festival of lamps", "The festival of a hundred drums", "The festival of kites"],
+          options: [
+            "The festival of lamps",
+            "The festival of a hundred drums",
+            "The festival of kites",
+          ],
           answer: 1,
         },
       },
@@ -1959,11 +1972,7 @@ const ALL_PLACES: Place[] = [
         title: "Santali",
         intro:
           "Santali is the language of the Santal people, one of India's largest tribal communities. It has its own script, Ol Chiki, designed in the 1920s.",
-        points: [
-          "Johar — Hello",
-          "Chet leka menama? — How are you?",
-          "Bes ge — Fine",
-        ],
+        points: ["Johar — Hello", "Chet leka menama? — How are you?", "Bes ge — Fine"],
         quiz: {
           question: "What is Santali's own script called?",
           options: ["Takri", "Ol Chiki", "Meitei Mayek"],
@@ -1996,7 +2005,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "How do jhumair dancers stand?",
-          options: ["In a line, holding each other's waists", "Alone, far apart", "In pairs, back to back"],
+          options: [
+            "In a line, holding each other's waists",
+            "Alone, far apart",
+            "In pairs, back to back",
+          ],
           answer: 0,
         },
       },
@@ -2043,11 +2056,7 @@ const ALL_PLACES: Place[] = [
         title: "Chhattisgarhi",
         intro:
           "Chhattisgarhi is a soft-sounding relative of Hindi. Its warm greeting, 'Jai Johar', is heard everywhere from village lanes to public speeches.",
-        points: [
-          "Jai Johar — Hello",
-          "Ka haal he? — How are you?",
-          "Badhiya — Good, fine",
-        ],
+        points: ["Jai Johar — Hello", "Ka haal he? — How are you?", "Badhiya — Good, fine"],
         quiz: {
           question: "How do you greet someone in Chhattisgarhi?",
           options: ["Jai Johar", "Khamma ghani", "Sat Sri Akal"],
@@ -2211,11 +2220,7 @@ const ALL_PLACES: Place[] = [
         title: "Bundeli",
         intro:
           "Hindi is spoken across Madhya Pradesh in many local flavours. Bundeli, from the Bundelkhand region in the north, is one of the best loved.",
-        points: [
-          "Ram Ram — Hello",
-          "Hao — Yes",
-          "Kaa ho rao? — What's going on?",
-        ],
+        points: ["Ram Ram — Hello", "Hao — Yes", "Kaa ho rao? — What's going on?"],
         quiz: {
           question: "What does 'hao' mean in Bundeli?",
           options: ["No", "Yes", "Why"],
@@ -2295,11 +2300,7 @@ const ALL_PLACES: Place[] = [
         title: "Gujarati",
         intro:
           "Gujarati is written in a script much like Devanagari but without the line along the top of the letters. It was the mother tongue of Mahatma Gandhi.",
-        points: [
-          "Kem chho? — How are you?",
-          "Majama — I am fine",
-          "Aabhar — Thank you",
-        ],
+        points: ["Kem chho? — How are you?", "Majama — I am fine", "Aabhar — Thank you"],
         quiz: {
           question: "What does 'Kem chho?' mean?",
           options: ["How are you?", "Where is it?", "Thank you"],
@@ -2348,7 +2349,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "What is the aim in kite fighting?",
-          options: ["To cut your rival's kite string", "To fly the biggest kite", "To land your kite first"],
+          options: [
+            "To cut your rival's kite string",
+            "To fly the biggest kite",
+            "To land your kite first",
+          ],
           answer: 0,
         },
       },
@@ -2401,7 +2406,11 @@ const ALL_PLACES: Place[] = [
         ],
         quiz: {
           question: "Why is bajra suited to the desert?",
-          options: ["It needs very little water", "It grows in the shade", "It needs flooded fields"],
+          options: [
+            "It needs very little water",
+            "It grows in the shade",
+            "It needs flooded fields",
+          ],
           answer: 0,
         },
       },
