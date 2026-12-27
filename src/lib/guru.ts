@@ -32,7 +32,7 @@ const guruInput = z.object({
 });
 
 type SarvamChatReply = {
-  choices?: { message?: { content?: string } }[];
+  choices?: { message?: { content?: string }; finish_reason?: string }[];
 };
 
 function contextLine(placeName?: string, skillLabel?: string): string {
@@ -57,13 +57,23 @@ export const askGuru = createServerFn({ method: "POST" })
         model: GURU_MODEL,
         messages: [{ role: "system", content: system }, ...data.messages],
         temperature: 0.6,
-        max_tokens: 600,
+        // The model can spend tokens thinking before it writes; keep that short and
+        // leave enough room for the answer, or content comes back empty.
+        reasoning_effort: "low",
+        max_tokens: 1200,
       }),
     });
 
     const reply = (await response.json()) as SarvamChatReply;
-    const content = reply.choices?.[0]?.message?.content?.trim();
-    if (!content) throw new Error("The Guru sent an empty answer. Try asking again.");
+    const choice = reply.choices?.[0];
+    const content = choice?.message?.content?.trim();
+    if (!content) {
+      throw new Error(
+        choice?.finish_reason === "length"
+          ? "The Guru ran out of room before answering. Try a shorter question."
+          : "The Guru sent an empty answer. Try asking again.",
+      );
+    }
 
     return { reply: content };
   });
