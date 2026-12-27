@@ -36,16 +36,33 @@ export function readErrorMessage(raw: string, status: number): string {
   return trimmed ? `Sarvam returned ${status}: ${trimmed}` : `Sarvam returned ${status}.`;
 }
 
-/** fetch() against api.sarvam.ai with the subscription key attached and errors as thrown messages. */
+/** Statuses Sarvam's docs say to retry: a busy or briefly broken server, not a bad request. */
+const RETRY_STATUSES = new Set([429, 500, 502, 503]);
+const RETRY_DELAYS_MS = [700, 2000];
+
+/**
+ * fetch() against api.sarvam.ai with the subscription key attached and errors as thrown messages.
+ * A 429/5xx is retried twice with a short backoff, as Sarvam's error guide asks.
+ */
 export async function sarvamFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set("api-subscription-key", sarvamKey());
 
-  const response = await fetch(`${SARVAM_BASE}${path}`, { ...init, headers });
-  if (!response.ok) {
-    throw new Error(readErrorMessage(await response.text(), response.status));
+  let lastError = "";
+  let lastStatus = 0;
+
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+    const response = await fetch(`${SARVAM_BASE}${path}`, { ...init, headers });
+    if (response.ok) return response;
+
+    lastStatus = response.status;
+    lastError = await response.text();
+    if (!RETRY_STATUSES.has(response.status) || attempt === RETRY_DELAYS_MS.length) break;
+
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt] ?? 2000));
   }
-  return response;
+
+  throw new Error(readErrorMessage(lastError, lastStatus));
 }
 
 /** Decode the base64 audio or file bytes the browser sends into a File for a multipart request. */

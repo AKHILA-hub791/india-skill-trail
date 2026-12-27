@@ -36,17 +36,19 @@ export const translateText = createServerFn({ method: "POST" })
         ? "en-IN"
         : data.sourceLanguageCode;
 
+    const body: Record<string, string> = {
+      input: data.text,
+      source_language_code: source,
+      target_language_code: data.targetLanguageCode,
+      model,
+    };
+    // Mayura takes a tone; Sarvam-Translate is formal-only, so leave it out there.
+    if (model === "mayura:v1") body["mode"] = "formal";
+
     const response = await sarvamFetch("/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        input: data.text,
-        source_language_code: source,
-        target_language_code: data.targetLanguageCode,
-        model,
-        mode: "formal",
-        numerals_format: "international",
-      }),
+      body: JSON.stringify(body),
     });
 
     const reply = (await response.json()) as { translated_text?: string };
