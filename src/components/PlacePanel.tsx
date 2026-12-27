@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { RoganJoshGame } from "@/components/cooking3d/RoganJoshGame";
 import { Button } from "@/components/ui/button";
 import { SayItButton } from "@/components/SayItButton";
 import { TranslateLesson } from "@/components/TranslateLesson";
@@ -135,6 +136,7 @@ export function PlacePanel({
               lesson={place.skills[active]}
               pointsLabel={skillMeta(place, active).pointsLabel}
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
+              cookingGame={place.id === "kashmir" && active === "cooking"}
               done={learned.includes(active)}
               onCorrect={() => onLearn(active)}
             />
@@ -192,6 +194,7 @@ function LessonView({
   lesson,
   pointsLabel,
   phrasebook,
+  cookingGame,
   done,
   onCorrect,
 }: {
@@ -199,6 +202,8 @@ function LessonView({
   lesson: Lesson;
   pointsLabel: string;
   phrasebook: PhraseGroup[] | null;
+  /** Kashmir's cooking lesson is played as the 3D Rogan Josh game instead of the quiz. */
+  cookingGame: boolean;
   done: boolean;
   onCorrect: () => void;
 }) {
@@ -229,95 +234,102 @@ function LessonView({
 
       <TranslateLesson text={`${lesson.intro}\n\n${lesson.points.join("\n")}`} />
 
-      {phrasebook ? (
-        <div className="space-y-5">
-          <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            Phrasebook · {phrasebook.reduce((sum, group) => sum + group.phrases.length, 0)} phrases
-          </h4>
-          {phrasebook.map((group) => (
-            <section key={group.title}>
-              <h5 className="font-display text-lg">{group.title}</h5>
-              <dl className="mt-2 divide-y rounded-xl border bg-card">
-                {group.phrases.map((item) => {
-                  const phraseKey = `phrase:${item.phrase}`;
-                  const phraseState: BulbulState =
-                    bulbul.activeKey === phraseKey ? bulbul.state : "idle";
-                  return (
-                    <div
-                      key={item.phrase}
-                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-2.5 text-sm"
-                    >
-                      <dt className="min-w-0 font-semibold">{item.phrase}</dt>
-                      <dd className="min-w-0 text-muted-foreground">{item.meaning}</dd>
-                      <SpeakIconButton
-                        state={phraseState}
-                        onToggle={() => bulbul.speak(item.phrase, phraseLanguage, phraseKey)}
-                        label={`Hear "${item.phrase}"`}
-                      />
-                      <SayItButton phrase={item.phrase} languageCode={phraseLanguage} />
-                    </div>
-                  );
-                })}
-              </dl>
-            </section>
-          ))}
-        </div>
+      {cookingGame ? (
+        <RoganJoshGame onCorrect={onCorrect} />
       ) : (
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            {pointsLabel}
-          </h4>
-          <ol className="mt-3 space-y-3">
-            {lesson.points.map((point, index) => (
-              <li key={point} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-                <span className="grid size-6 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-                  {index + 1}
-                </span>
-                <span className="leading-relaxed">{point}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
+        <>
+          {phrasebook ? (
+            <div className="space-y-5">
+              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Phrasebook · {phrasebook.reduce((sum, group) => sum + group.phrases.length, 0)}{" "}
+                phrases
+              </h4>
+              {phrasebook.map((group) => (
+                <section key={group.title}>
+                  <h5 className="font-display text-lg">{group.title}</h5>
+                  <dl className="mt-2 divide-y rounded-xl border bg-card">
+                    {group.phrases.map((item) => {
+                      const phraseKey = `phrase:${item.phrase}`;
+                      const phraseState: BulbulState =
+                        bulbul.activeKey === phraseKey ? bulbul.state : "idle";
+                      return (
+                        <div
+                          key={item.phrase}
+                          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-2.5 text-sm"
+                        >
+                          <dt className="min-w-0 font-semibold">{item.phrase}</dt>
+                          <dd className="min-w-0 text-muted-foreground">{item.meaning}</dd>
+                          <SpeakIconButton
+                            state={phraseState}
+                            onToggle={() => bulbul.speak(item.phrase, phraseLanguage, phraseKey)}
+                            label={`Hear "${item.phrase}"`}
+                          />
+                          <SayItButton phrase={item.phrase} languageCode={phraseLanguage} />
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                {pointsLabel}
+              </h4>
+              <ol className="mt-3 space-y-3">
+                {lesson.points.map((point, index) => (
+                  <li key={point} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+                    <span className="grid size-6 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+                      {index + 1}
+                    </span>
+                    <span className="leading-relaxed">{point}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
 
-      <div className="rounded-xl border bg-card p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-          Quick check
-        </h4>
-        <p className="mt-2 font-medium">{lesson.quiz.question}</p>
-        <div className="mt-3 grid gap-2">
-          {lesson.quiz.options.map((option, index) => {
-            const isAnswer = index === lesson.quiz.answer;
-            const showCorrect = done && isAnswer;
-            const showWrong = wrong.includes(index);
-            return (
-              <button
-                key={option}
-                type="button"
-                disabled={done || showWrong}
-                onClick={() => (isAnswer ? onCorrect() : setWrong((prev) => [...prev, index]))}
-                className={cn(
-                  "flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-left text-sm transition-colors",
-                  !done && !showWrong && "hover:border-primary hover:bg-accent/50",
-                  showCorrect && "border-success bg-success/15 font-medium",
-                  showWrong && "border-destructive/40 text-muted-foreground line-through",
-                  done && !isAnswer && "opacity-60",
-                )}
-              >
-                {option}
-                {showCorrect && <Check className="size-4 shrink-0 text-success" />}
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-3 min-h-5 text-sm text-muted-foreground" aria-live="polite">
-          {done
-            ? "Skill learned."
-            : wrong.length > 0
-              ? "Not quite — read the lesson again and have another go."
-              : ""}
-        </p>
-      </div>
+          <div className="rounded-xl border bg-card p-5">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              Quick check
+            </h4>
+            <p className="mt-2 font-medium">{lesson.quiz.question}</p>
+            <div className="mt-3 grid gap-2">
+              {lesson.quiz.options.map((option, index) => {
+                const isAnswer = index === lesson.quiz.answer;
+                const showCorrect = done && isAnswer;
+                const showWrong = wrong.includes(index);
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    disabled={done || showWrong}
+                    onClick={() => (isAnswer ? onCorrect() : setWrong((prev) => [...prev, index]))}
+                    className={cn(
+                      "flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-left text-sm transition-colors",
+                      !done && !showWrong && "hover:border-primary hover:bg-accent/50",
+                      showCorrect && "border-success bg-success/15 font-medium",
+                      showWrong && "border-destructive/40 text-muted-foreground line-through",
+                      done && !isAnswer && "opacity-60",
+                    )}
+                  >
+                    {option}
+                    {showCorrect && <Check className="size-4 shrink-0 text-success" />}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 min-h-5 text-sm text-muted-foreground" aria-live="polite">
+              {done
+                ? "Skill learned."
+                : wrong.length > 0
+                  ? "Not quite — read the lesson again and have another go."
+                  : ""}
+            </p>
+          </div>
+        </>
+      )}
     </div>
   );
 }
