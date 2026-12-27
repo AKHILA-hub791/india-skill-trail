@@ -1,5 +1,6 @@
 import * as THREE from "three";
 
+import type { FightWeapon } from "@/data/fighting-arts";
 import type { Action } from "@/lib/fight-game";
 
 /**
@@ -32,7 +33,58 @@ function capsule(radius: number, length: number, material: THREE.Material): THRE
   return mesh;
 }
 
-export function makeFighterModel(topColor: number): FighterModel {
+/** A wooden stick, or a sword, in the right fist. */
+function addWeapon(elbow: THREE.Group, weapon: FightWeapon): void {
+  if (weapon === "bare") return;
+
+  const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.8 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xc9ced4, metalness: 0.9, roughness: 0.3 });
+
+  if (weapon === "stick") {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 1.15, 10), wood);
+    stick.rotation.z = -Math.PI / 2;
+    stick.position.set(0.35, -0.33, 0);
+    stick.castShadow = true;
+    elbow.add(stick);
+    return;
+  }
+
+  // Sword: handle, guard and blade, pointing forward from the fist
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 8), wood);
+  handle.rotation.z = -Math.PI / 2;
+  handle.position.set(0.08, -0.33, 0);
+  elbow.add(handle);
+
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.06), steel);
+  guard.position.set(0.18, -0.33, 0);
+  elbow.add(guard);
+
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.07, 0.02), steel);
+  blade.position.set(0.62, -0.33, 0);
+  blade.castShadow = true;
+  elbow.add(blade);
+}
+
+/** A round shield on the left forearm. */
+function addShield(elbow: THREE.Group): void {
+  const plate = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.3, 0.05, 24),
+    new THREE.MeshStandardMaterial({ color: 0xb9bfc6, metalness: 0.85, roughness: 0.35 }),
+  );
+  plate.rotation.z = Math.PI / 2;
+  plate.position.set(0.14, -0.26, 0);
+  plate.castShadow = true;
+  elbow.add(plate);
+
+  const boss = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08, 14, 10),
+    new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }),
+  );
+  boss.position.set(0.19, -0.26, 0);
+  elbow.add(boss);
+}
+
+export function makeFighterModel(topColor: number, weapon: FightWeapon = "bare"): FighterModel {
   const skin = new THREE.MeshStandardMaterial({ color: 0xb5754a, roughness: 0.75 });
   const cloth = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.85 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2a2320, roughness: 0.9 });
@@ -164,6 +216,9 @@ export function makeFighterModel(topColor: number): FighterModel {
   const armL = makeArm(-1);
   const armR = makeArm(1);
   torso.add(armL.shoulder, armR.shoulder);
+
+  addWeapon(armR.elbow, weapon);
+  if (weapon === "sword") addShield(armL.elbow);
 
   const pose: Record<string, number> = {
     armL: 0.25,

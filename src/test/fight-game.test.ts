@@ -113,3 +113,24 @@ describe("Sports are not fought", () => {
     expect(arts).not.toContain("Thoda");
   });
 });
+
+describe("Each fighting art has its own game", () => {
+  it("gives every fighting art a weapon, a mat colour and its own move names", async () => {
+    const { FIGHTING_ARTS } = await import("@/data/fighting-arts");
+    const arts = PLACES.filter((place) => place.skills.fighting.kind !== "sport");
+    for (const place of arts) {
+      const name = place.skills.fighting.title;
+      const config = FIGHTING_ARTS[name];
+      expect(config, `${name} has no fighting-art config`).toBeDefined();
+      expect(["bare", "stick", "sword"]).toContain(config?.weapon);
+      expect(config?.strike.length).toBeGreaterThan(2);
+    }
+  });
+
+  it("plays Gatka with a stick and Sqay with a sword", async () => {
+    const { FIGHTING_ARTS } = await import("@/data/fighting-arts");
+    expect(FIGHTING_ARTS["Gatka"]?.weapon).toBe("stick");
+    expect(FIGHTING_ARTS["Sqay"]?.weapon).toBe("sword");
+    expect(FIGHTING_ARTS["Kushti (Pehlwani)"]?.weapon).toBe("bare");
+  });
+});

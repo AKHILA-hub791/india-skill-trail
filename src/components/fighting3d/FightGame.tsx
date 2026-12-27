@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import * as THREE from "three";
 
 import { Button } from "@/components/ui/button";
+import { fightingArt, type FightingArt } from "@/data/fighting-arts";
 import { advanceMatch, createMatch, type Input, type Match } from "@/lib/fight-game";
 import { cn } from "@/lib/utils";
 import { animateFighter, makeFighterModel, type FighterModel } from "./fighter-model";
@@ -21,7 +22,7 @@ type ArenaApi = {
   dispose: () => void;
 };
 
-function buildArena(canvas: HTMLCanvasElement): ArenaApi {
+function buildArena(canvas: HTMLCanvasElement, config: FightingArt): ArenaApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -53,7 +54,7 @@ function buildArena(canvas: HTMLCanvasElement): ArenaApi {
   // The mud akhada
   const mat = new THREE.Mesh(
     new THREE.CylinderGeometry(5.6, 5.6, 0.3, 64),
-    new THREE.MeshStandardMaterial({ color: 0xc98f5c, roughness: 0.95 }),
+    new THREE.MeshStandardMaterial({ color: config.mat, roughness: 0.95 }),
   );
   mat.position.y = -0.15;
   mat.receiveShadow = true;
@@ -79,10 +80,10 @@ function buildArena(canvas: HTMLCanvasElement): ArenaApi {
   scene.add(wall);
 
   // The two fighters
-  const player: FighterModel = makeFighterModel(0xe07a2c);
+  const player: FighterModel = makeFighterModel(0xe07a2c, config.weapon);
   scene.add(player.root);
 
-  const rival: FighterModel = makeFighterModel(0x4a7fc1);
+  const rival: FighterModel = makeFighterModel(0x4a7fc1, config.weapon);
   scene.add(rival.root);
 
   let walkPhase = 0;
@@ -161,6 +162,7 @@ const KEY_MOVES: Record<string, "left" | "right" | "up" | "down"> = {
 };
 
 export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => void }) {
+  const config = fightingArt(art);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const inputRef = useRef<Input>({ moveX: 0, moveZ: 0, punch: false, kick: false, block: false });
   const matchRef = useRef<Match>(createMatch());
@@ -173,7 +175,7 @@ export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => vo
     rival: 100,
     status: "fighting" as Match["status"],
   });
-  const [message, setMessage] = useState(`${art}: move in and strike. J punch · K kick · L block`);
+  const [message, setMessage] = useState(`${art}: ${config.note}`);
   const [webglError, setWebglError] = useState(false);
 
   const heldKeys = useRef(new Set<string>());
@@ -230,7 +232,7 @@ export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => vo
 
     let arena: ArenaApi;
     try {
-      arena = buildArena(canvas);
+      arena = buildArena(canvas, config);
     } catch {
       setWebglError(true);
       return;
@@ -296,13 +298,13 @@ export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => vo
       cancelAnimationFrame(frame);
       arena.dispose();
     };
-  }, [art]);
+  }, [art, config]);
 
   function restart() {
     matchRef.current = createMatch();
     doneRef.current = false;
     setHud({ player: 100, rival: 100, status: "fighting" });
-    setMessage(`${art}: move in and strike. J punch · K kick · L block`);
+    setMessage(`${art}: ${config.note}`);
   }
 
   function pressMove(direction: "left" | "right" | "up" | "down", down: boolean) {
@@ -424,10 +426,10 @@ export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => vo
 
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => tap("punch")}>
-            Punch (J)
+            {config.strike} (J)
           </Button>
           <Button size="sm" onClick={() => tap("kick")}>
-            Kick (K)
+            {config.sweep} (K)
           </Button>
           <Button
             size="sm"
@@ -442,7 +444,7 @@ export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => vo
               inputRef.current.block = false;
             }}
           >
-            Block (L)
+            {config.guard} (L)
           </Button>
           <Button size="sm" variant="ghost" onClick={restart}>
             <RotateCcw />
@@ -452,7 +454,8 @@ export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => vo
       </div>
 
       <p className={cn("text-xs text-muted-foreground")}>
-        WASD or arrow keys to move · J punch · K kick · hold L to block
+        WASD or arrow keys to move · J {config.strike.toLowerCase()} · K{" "}
+        {config.sweep.toLowerCase()} · hold L to {config.guard.toLowerCase()}
       </p>
     </div>
   );

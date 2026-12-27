@@ -78,6 +78,8 @@ move with WASD or the arrow keys (or the on-screen pad), punch with J, kick with
 to block; the rival moves, blocks and fights back. Both fighters have health bars; win the
 bout to mark the skill learned.
 
+- Each art's weapon, move names and mat colour: `src/data/fighting-arts.ts` (Gatka with a
+  wooden stick, Sqay and Kalaripayattu with sword and shield, Kushti and Aki Kiti bare-handed)
 - Rules and numbers: `src/lib/fight-game.ts` (tested in `src/test/fight-game.test.ts`)
 - Fighter model and poses: `src/components/fighting3d/fighter-model.ts`
 - The arena, HUD and controls: `src/components/fighting3d/FightGame.tsx`
