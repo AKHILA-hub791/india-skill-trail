@@ -84,3 +84,13 @@ bout to mark the skill learned.
 - Fighter model and poses: `src/components/fighting3d/fighter-model.ts`
 - The arena, HUD and controls: `src/components/fighting3d/FightGame.tsx`
 - Wired in from `src/components/PlacePanel.tsx` when the skill is fighting
+
+## Thoda — 3D archery
+
+Himachal Pradesh's Thoda, the Baisakhi archery contest, is a 3D range: move the crosshair over
+the straw target's legs and click to loose a blunt arrow. A hit below the red knee line counts
+(and the target hops and kicks its legs to dodge), a hit above the knee is a foul, and three
+hits out of five arrows win the round.
+
+- Rules: `src/lib/thoda-game.ts` (tested in `src/test/thoda-game.test.ts`)
+- The range and the panel: `src/components/archery3d/ThodaGame.tsx`

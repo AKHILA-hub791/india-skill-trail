@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { CookingSection } from "@/components/cooking3d/CookingSection";
+import { ThodaGame } from "@/components/archery3d/ThodaGame";
 import { FightGame } from "@/components/fighting3d/FightGame";
 import { Button } from "@/components/ui/button";
 import { SayItButton } from "@/components/SayItButton";
@@ -139,6 +140,7 @@ export function PlacePanel({
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
               fightingGame={active === "fighting" && place.skills[active].kind !== "sport"}
+              thodaGame={active === "fighting" && place.skills[active].title === "Thoda"}
               done={learned.includes(active)}
               onCorrect={() => onLearn(active)}
             />
@@ -198,6 +200,7 @@ function LessonView({
   phrasebook,
   cookingGame,
   fightingGame,
+  thodaGame,
   done,
   onCorrect,
 }: {
@@ -207,8 +210,10 @@ function LessonView({
   phrasebook: PhraseGroup[] | null;
   /** The cooking lesson is played as the 3D game (five dishes of the place) instead of the quiz. */
   cookingGame: boolean;
-  /** The fighting lesson is played as the 3D training drill instead of the quiz. */
+  /** The fighting lesson is played as the 3D fight instead of the quiz. */
   fightingGame: boolean;
+  /** Thoda (archery) is played as the 3D archery contest instead of the quiz. */
+  thodaGame: boolean;
   done: boolean;
   onCorrect: () => void;
 }) {
@@ -241,6 +246,8 @@ function LessonView({
 
       {cookingGame ? (
         <CookingSection placeId={placeId} onCorrect={onCorrect} />
+      ) : thodaGame ? (
+        <ThodaGame onCorrect={onCorrect} />
       ) : fightingGame ? (
         <FightGame art={lesson.title} onCorrect={onCorrect} />
       ) : (
