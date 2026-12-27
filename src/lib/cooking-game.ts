@@ -3,7 +3,9 @@
  * three.js scene so they can be tested on their own.
  *
  * A step is done when every ingredient it needs is in the pot, and — where the
- * step says so — the pot has been stirred or left to simmer.
+ * step says so — the pot has been stirred or left to simmer. The first step is
+ * the gas stove: the traveller turns the knob to light it, and turns it down
+ * to low for the simmer.
  */
 
 export type CookingIngredient = {
@@ -22,21 +24,29 @@ export type CookingStep = {
   needs: string[];
   /** Click the spoon to stir once the ingredients are in. */
   stir?: boolean;
-  /** Click the flame and wait this many seconds. */
+  /** Click the stove knob to turn the flame low, then wait this many seconds. */
   simmerSeconds?: number;
 };
 
+/** The gas stove knob: off, a high flame, or a low flame. */
+export type GasLevel = "off" | "high" | "low";
+
 export const ROGAN_JOSH_INGREDIENTS: CookingIngredient[] = [
-  { id: "oil", label: "Mustard oil", short: "Mustard oil", step: 0 },
-  { id: "lamb", label: "Lamb pieces", short: "Lamb", step: 0 },
-  { id: "spices", label: "Whole spices", short: "Whole spices", step: 0 },
-  { id: "chilli", label: "Kashmiri chilli powder", short: "Chilli powder", step: 1 },
-  { id: "fennel", label: "Fennel powder", short: "Fennel powder", step: 1 },
-  { id: "ginger", label: "Dry ginger powder", short: "Ginger powder", step: 1 },
-  { id: "yogurt", label: "Whisked yogurt", short: "Whisked yogurt", step: 2 },
+  { id: "oil", label: "Mustard oil", short: "Mustard oil", step: 1 },
+  { id: "lamb", label: "Lamb pieces", short: "Lamb", step: 1 },
+  { id: "spices", label: "Whole spices", short: "Whole spices", step: 1 },
+  { id: "chilli", label: "Kashmiri chilli powder", short: "Chilli powder", step: 2 },
+  { id: "fennel", label: "Fennel powder", short: "Fennel powder", step: 2 },
+  { id: "ginger", label: "Dry ginger powder", short: "Ginger powder", step: 2 },
+  { id: "yogurt", label: "Whisked yogurt", short: "Whisked yogurt", step: 3 },
 ];
 
 export const ROGAN_JOSH_STEPS: CookingStep[] = [
+  {
+    id: "gas",
+    title: "Turn the stove knob to light the gas",
+    needs: [],
+  },
   {
     id: "brown",
     title: "Heat the oil, then brown the lamb with the whole spices",
@@ -55,7 +65,7 @@ export const ROGAN_JOSH_STEPS: CookingStep[] = [
   },
   {
     id: "simmer",
-    title: "Simmer on low heat for about an hour",
+    title: "Turn the flame down to low and simmer for about an hour",
     needs: [],
     simmerSeconds: 6,
   },
@@ -68,6 +78,7 @@ export type CookingState = {
   added: string[];
   stirred: boolean;
   simmered: boolean;
+  gas: GasLevel;
   done: boolean;
 };
 
@@ -76,6 +87,7 @@ export const INITIAL_COOKING_STATE: CookingState = {
   added: [],
   stirred: false,
   simmered: false,
+  gas: "off",
   done: false,
 };
 
@@ -96,6 +108,7 @@ export function remainingIngredients(state: CookingState): string[] {
 function stepComplete(state: CookingState): boolean {
   const step = currentStep(state);
   if (!step) return false;
+  if (step.id === "gas") return state.gas !== "off";
   const hasAll = step.needs.every((id) => state.added.includes(id));
   if (!hasAll) return false;
   if (step.stir && !state.stirred) return false;
@@ -120,6 +133,39 @@ function afterStepCheck(state: CookingState, message: string): CookingResult {
     ok: true,
     message: `${message} Next: ${ROGAN_JOSH_STEPS[next.stepIndex]?.title ?? ""}`,
   };
+}
+
+/**
+ * Turn the stove knob.
+ *
+ * On the first step it lights the gas (a high flame). On the simmer step it
+ * turns the flame down to low. Any other time it does nothing.
+ */
+export function turnGas(state: CookingState): CookingResult {
+  if (state.done) return { state, ok: false, message: "The dish is ready — the gas can go off." };
+
+  const step = currentStep(state);
+  if (!step) return { state, ok: false, message: "The dish is ready." };
+
+  if (step.id === "gas") {
+    if (state.gas !== "off") return { state, ok: false, message: "The gas is already lit." };
+    return afterStepCheck(
+      { ...state, gas: "high" },
+      "Click — the knob turns and a ring of blue flame lights under the pot.",
+    );
+  }
+
+  if (step.simmerSeconds) {
+    if (state.gas === "low") return { state, ok: false, message: "The flame is already on low." };
+    if (state.gas === "off") return { state, ok: false, message: "Light the gas first." };
+    return {
+      state: { ...state, gas: "low" },
+      ok: true,
+      message: "The flame turns down to low. Let the pot simmer.",
+    };
+  }
+
+  return { state, ok: false, message: "The gas is already on — follow the step on the list." };
 }
 
 /** Tap an ingredient: it goes into the pot only when it belongs to the current step. */
@@ -154,13 +200,6 @@ export function tapIngredient(state: CookingState, id: string): CookingResult {
       state: next,
       ok: true,
       message: `${ingredient.label} goes in. Now stir the pot with the spoon.`,
-    };
-  }
-  if (step && step.needs.every((need) => next.added.includes(need)) && step.simmerSeconds) {
-    return {
-      state: next,
-      ok: true,
-      message: `${ingredient.label} goes in. Now tap the flame to simmer.`,
     };
   }
 

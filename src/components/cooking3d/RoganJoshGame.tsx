@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Flame, RotateCcw } from "lucide-react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,59 +13,53 @@ import {
   remainingIngredients,
   stirPot,
   tapIngredient,
+  turnGas,
   type CookingResult,
   type CookingState,
+  type GasLevel,
 } from "@/lib/cooking-game";
 import { cn } from "@/lib/utils";
-import { counterTexture, tileTexture } from "./textures";
+import {
+  clothTexture,
+  grainTexture,
+  meatTexture,
+  steelRoughnessTexture,
+  tileTexture,
+  woodTexture,
+} from "./textures";
 
 /**
  * "Cook it in 3D" — the Rogan Josh cooking game for Kashmir.
  *
- * A cartoon kitchen in three.js: flat bright colours with ink outlines, like a
- * picture-book cooking scene. The traveller taps the ingredient the step asks
- * for, it drops into the pot, then stirs with the spoon and simmers over the
- * flame. The rules live in src/lib/cooking-game.ts and are tested there; this
- * file only draws them.
+ * A three.js scene of a kitchen counter: the traveller taps the ingredient the
+ * step asks for, it drops into the pot, then stirs with the spoon and simmers
+ * over the flame. The rules live in src/lib/cooking-game.ts and are tested there;
+ * this file only draws them.
  */
 
-const LABEL_WIDTH = 1.55;
-const LABEL_HEIGHT = 0.4;
-
-/** The ink colour of every outline, and the dark text on the labels. */
-const INK = 0x23213a;
+const LABEL_WIDTH = 1.7;
+const LABEL_HEIGHT = 0.42;
 
 /** Where each ingredient sits on the counter: three left, three right, one at the front. */
 function ingredientPosition(index: number): [number, number, number] {
-  if (index < 3) return [-4.5 + index * 1.5, 0.05, 1.9];
-  if (index < 6) return [1.5 + (index - 3) * 1.5, 0.05, 1.9];
+  if (index < 3) return [-4.7 + index * 1.5, 0.05, 1.7];
+  if (index < 6) return [1.7 + (index - 3) * 1.5, 0.05, 1.7];
   return [0, 0.05, 3.2];
 }
 
-/** A white pill label with dark text, like the labels on jars in a picture book. */
 function makeLabelSprite(text: string): THREE.Sprite {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 128;
   const context = canvas.getContext("2d");
   if (context) {
-    context.fillStyle = "#ffffff";
-    context.strokeStyle = "#23213a";
-    context.lineWidth = 8;
-    context.beginPath();
-    if (typeof context.roundRect === "function") {
-      context.roundRect(10, 26, 492, 76, 36);
-    } else {
-      context.rect(10, 26, 492, 76);
-    }
-    context.fill();
-    context.stroke();
-
-    context.fillStyle = "#23213a";
-    context.font = "700 46px system-ui, -apple-system, 'Segoe UI', sans-serif";
+    context.fillStyle = "rgba(26, 20, 14, 0.72)";
+    context.fillRect(8, 24, 496, 80);
+    context.fillStyle = "#fff7e8";
+    context.font = "600 44px system-ui, -apple-system, 'Segoe UI', sans-serif";
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillText(text, 256, 66, 450);
+    context.fillText(text, 256, 66, 470);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -74,75 +69,87 @@ function makeLabelSprite(text: string): THREE.Sprite {
   return sprite;
 }
 
-/** A three-step light ramp, so the toon shading shows two crisp bands. */
-function makeToonGradient(): THREE.DataTexture {
-  const data = new Uint8Array([90, 165, 255]);
-  const texture = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
-  texture.minFilter = THREE.NearestFilter;
-  texture.magFilter = THREE.NearestFilter;
-  texture.needsUpdate = true;
-  return texture;
+/** Textures for the kitchen, drawn once when the scene is built. */
+type KitchenKit = {
+  wood: THREE.CanvasTexture;
+  tiles: THREE.CanvasTexture;
+  steelRoughness: THREE.CanvasTexture;
+  meat: THREE.CanvasTexture;
+  chilli: THREE.CanvasTexture;
+  fennel: THREE.CanvasTexture;
+  ginger: THREE.CanvasTexture;
+  yogurt: THREE.CanvasTexture;
+  cardamom: THREE.CanvasTexture;
+  cloth: THREE.CanvasTexture;
+};
+
+function makeKitchenKit(): KitchenKit {
+  return {
+    wood: woodTexture(),
+    tiles: tileTexture(),
+    steelRoughness: steelRoughnessTexture(),
+    meat: meatTexture(),
+    chilli: grainTexture("#c22a1a", "#8e1a0f"),
+    fennel: grainTexture("#a9b86a", "#7f8f45"),
+    ginger: grainTexture("#c79a5b", "#a87c40"),
+    yogurt: grainTexture("#fbf8f1", "#e4ddd0"),
+    cardamom: grainTexture("#6f8a3a", "#4f6a24"),
+    cloth: clothTexture(),
+  };
 }
 
-const OUTLINE_SCALE = 1.07;
+const CERAMIC = 0xf4efe6;
 
-/** Adds an ink outline to every mesh in a group (an inverted hull, slightly bigger). */
-function addOutlines(group: THREE.Group, material: THREE.Material): void {
-  const meshes: THREE.Mesh[] = [];
-  group.traverse((child) => {
-    if ((child as THREE.Mesh).isMesh) meshes.push(child as THREE.Mesh);
+function ceramicMaterial(): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: CERAMIC,
+    roughness: 0.3,
+    metalness: 0.02,
+    side: THREE.DoubleSide,
   });
-
-  for (const mesh of meshes) {
-    const outline = new THREE.Mesh(mesh.geometry, material);
-    outline.position.copy(mesh.position);
-    outline.rotation.copy(mesh.rotation);
-    outline.scale.copy(mesh.scale).multiplyScalar(OUTLINE_SCALE);
-    mesh.parent?.add(outline);
-  }
 }
 
-type Toon = (color: number, options?: { side?: THREE.Side }) => THREE.MeshToonMaterial;
-
-function makeToon(gradientMap: THREE.DataTexture): Toon {
-  return (color, options) =>
-    new THREE.MeshToonMaterial({
-      color,
-      gradientMap,
-      side: options?.side ?? THREE.FrontSide,
-    });
-}
-
-const BOWL_PROFILE = [
-  new THREE.Vector2(0.02, 0),
-  new THREE.Vector2(0.2, 0),
-  new THREE.Vector2(0.3, 0.06),
-  new THREE.Vector2(0.38, 0.22),
-  new THREE.Vector2(0.42, 0.36),
-];
-
-/** A bright bowl holding a mound of food. */
-function makeBowl(toon: Toon, bowlColor: number, pileColor: number): THREE.Group {
+/** A small ceramic bowl holding a mound of powder or paste. */
+function makeBowl(powderMap: THREE.Texture, powderColor = 0xffffff): THREE.Group {
   const group = new THREE.Group();
 
-  const bowl = new THREE.Mesh(
-    new THREE.LatheGeometry(BOWL_PROFILE, 36),
-    toon(bowlColor, { side: THREE.DoubleSide }),
-  );
+  const bowlProfile = [
+    new THREE.Vector2(0.02, 0),
+    new THREE.Vector2(0.18, 0),
+    new THREE.Vector2(0.28, 0.06),
+    new THREE.Vector2(0.36, 0.22),
+    new THREE.Vector2(0.4, 0.34),
+  ];
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlProfile, 32), ceramicMaterial());
   group.add(bowl);
 
-  const pile = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 16), toon(pileColor));
-  pile.scale.set(1, 0.5, 1);
-  pile.position.y = 0.35;
-  group.add(pile);
+  const powder = new THREE.Mesh(
+    new THREE.SphereGeometry(0.31, 24, 16),
+    new THREE.MeshStandardMaterial({
+      color: powderColor,
+      map: powderMap,
+      roughness: 0.95,
+    }),
+  );
+  powder.scale.set(1, 0.45, 1);
+  powder.position.y = 0.33;
+  group.add(powder);
 
   return group;
 }
 
-/** A bottle of mustard oil: orange body, teal cap, white label. */
-function makeOilBottle(toon: Toon): THREE.Group {
+/** A glass bottle of mustard oil with a label and a dark cap. */
+function makeOilBottle(): THREE.Group {
   const group = new THREE.Group();
-  const glass = toon(0xef8a2b);
+  const glass = new THREE.MeshPhysicalMaterial({
+    color: 0xd9a21b,
+    roughness: 0.12,
+    metalness: 0,
+    transparent: true,
+    opacity: 0.92,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.15,
+  });
 
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.72, 28), glass);
   body.position.y = 0.36;
@@ -157,43 +164,77 @@ function makeOilBottle(toon: Toon): THREE.Group {
   neck.position.y = 0.92;
   group.add(neck);
 
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 18), toon(0x2ab7b0));
-  cap.position.y = 1.08;
+  const cap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.1, 0.09, 18),
+    new THREE.MeshStandardMaterial({ color: 0x2f2a26, roughness: 0.5 }),
+  );
+  cap.position.y = 1.07;
   group.add(cap);
 
-  const label = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.02), toon(0xfff6e0));
+  const label = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 0.24, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0xf7efd8, roughness: 0.85 }),
+  );
   label.position.set(0, 0.45, 0.245);
   group.add(label);
 
   return group;
 }
 
-/** A grey bowl of lamb cubes, pink-red like the meat in the reference picture. */
-function makeLambPieces(toon: Toon): THREE.Group {
-  const group = makeBowl(toon, 0xb9bec7, 0x8a3d2b);
+/** A wooden board with chunks of lamb and two bone ends. */
+function makeLambPieces(kit: KitchenKit): THREE.Group {
+  const group = new THREE.Group();
 
-  const cubePositions: [number, number, number][] = [
-    [-0.17, 0.46, 0.08],
-    [0.06, 0.48, -0.1],
-    [0.19, 0.45, 0.13],
-    [-0.04, 0.47, 0.18],
-    [0.14, 0.44, -0.17],
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(0.95, 0.07, 0.75),
+    new THREE.MeshStandardMaterial({ map: kit.wood, color: 0xd8b78f, roughness: 0.85 }),
+  );
+  board.position.y = 0.035;
+  group.add(board);
+
+  const meat = new THREE.MeshStandardMaterial({ map: kit.meat, roughness: 0.75 });
+  const chunks: [number, number, number, number][] = [
+    [-0.22, 0.2, 0.1, 0.19],
+    [0.05, 0.22, -0.12, 0.17],
+    [0.24, 0.2, 0.14, 0.16],
+    [-0.05, 0.2, 0.2, 0.15],
+    [0.18, 0.19, -0.22, 0.15],
   ];
-  for (const [x, y, z] of cubePositions) {
-    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.15, 0.17), toon(0xe8607a));
-    cube.position.set(x, y, z);
-    cube.rotation.set(x * 4, z * 5, y * 3);
-    group.add(cube);
+  for (const [x, y, z, radius] of chunks) {
+    const chunk = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), meat);
+    chunk.position.set(x, y, z);
+    chunk.scale.set(1.15, 0.8, 1);
+    chunk.rotation.set(x * 3, y * 5, z * 4);
+    group.add(chunk);
+  }
+
+  const bone = new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.5 });
+  const bones: [number, number][] = [
+    [-0.3, -0.2],
+    [0.32, 0.05],
+  ];
+  for (const [x, z] of bones) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 10), bone);
+    stick.rotation.z = Math.PI / 2.4;
+    stick.position.set(x, 0.18, z);
+    group.add(stick);
   }
 
   return group;
 }
 
-/** A teal bowl of whole spices: green cardamom pods, cinnamon sticks and cloves. */
-function makeWholeSpices(toon: Toon): THREE.Group {
-  const group = makeBowl(toon, 0x2ab7b0, 0x6b4a2f);
+/** A tray of whole spices: green cardamom pods, cinnamon sticks and cloves. */
+function makeWholeSpices(kit: KitchenKit): THREE.Group {
+  const group = new THREE.Group();
 
-  const podMaterial = toon(0x7fc242);
+  const tray = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.36, 0.08, 28),
+    new THREE.MeshStandardMaterial({ map: kit.wood, color: 0xc39a6d, roughness: 0.85 }),
+  );
+  tray.position.y = 0.04;
+  group.add(tray);
+
+  const podMaterial = new THREE.MeshStandardMaterial({ map: kit.cardamom, roughness: 0.65 });
   const pods: [number, number][] = [
     [-0.16, 0.1],
     [0.02, -0.12],
@@ -201,13 +242,14 @@ function makeWholeSpices(toon: Toon): THREE.Group {
     [-0.04, 0.18],
   ];
   for (const [x, z] of pods) {
-    const pod = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), podMaterial);
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), podMaterial);
     pod.scale.set(1.4, 0.85, 0.9);
-    pod.position.set(x, 0.48, z);
+    pod.position.set(x, 0.14, z);
+    pod.rotation.y = x * 4;
     group.add(pod);
   }
 
-  const cinnamonMaterial = toon(0x8a4b24);
+  const cinnamonMaterial = new THREE.MeshStandardMaterial({ color: 0x8a4b24, roughness: 0.85 });
   const sticks: [number, number, number][] = [
     [-0.02, 0.02, 0.5],
     [0.12, -0.1, -0.3],
@@ -219,17 +261,30 @@ function makeWholeSpices(toon: Toon): THREE.Group {
     );
     stick.rotation.z = Math.PI / 2;
     stick.rotation.y = turn;
-    stick.position.set(x, 0.44, z);
+    stick.position.set(x, 0.1, z);
     group.add(stick);
+  }
+
+  const cloveMaterial = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.55 });
+  const cloves: [number, number][] = [
+    [-0.2, -0.14],
+    [0.08, 0.2],
+    [0.24, -0.16],
+  ];
+  for (const [x, z] of cloves) {
+    const clove = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.14, 6), cloveMaterial);
+    clove.rotation.z = Math.PI / 2.6;
+    clove.position.set(x, 0.1, z);
+    group.add(clove);
   }
 
   return group;
 }
 
-/** A teal bowl of red chilli powder with two dried chillies on top. */
-function makeChilliBowl(toon: Toon): THREE.Group {
-  const group = makeBowl(toon, 0x2ab7b0, 0xe63946);
-  const chilliMaterial = toon(0xb3252c);
+/** A bowl of red chilli powder with two dried chillies on top. */
+function makeChilliBowl(kit: KitchenKit): THREE.Group {
+  const group = makeBowl(kit.chilli);
+  const chilliMaterial = new THREE.MeshStandardMaterial({ color: 0x9c1b12, roughness: 0.55 });
   const chillies: [number, number, number][] = [
     [-0.1, 0.06, 0.5],
     [0.12, -0.04, -0.4],
@@ -238,45 +293,49 @@ function makeChilliBowl(toon: Toon): THREE.Group {
     const chilli = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 10), chilliMaterial);
     chilli.rotation.z = Math.PI / 2;
     chilli.rotation.y = turn;
-    chilli.position.set(x, 0.44, z);
+    chilli.position.set(x, 0.4, z);
     group.add(chilli);
   }
   return group;
 }
 
 /** A bowl of whisked yogurt with a swirl on top. */
-function makeYogurtBowl(toon: Toon): THREE.Group {
-  const group = makeBowl(toon, 0x2ab7b0, 0xfff6e0);
-  const swirl = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 10, 28), toon(0xffffff));
+function makeYogurtBowl(kit: KitchenKit): THREE.Group {
+  const group = makeBowl(kit.yogurt);
+  const swirl = new THREE.Mesh(
+    new THREE.TorusGeometry(0.16, 0.03, 10, 28),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }),
+  );
   swirl.rotation.x = Math.PI / 2;
-  swirl.position.y = 0.48;
+  swirl.position.y = 0.46;
   group.add(swirl);
   return group;
 }
 
-/** The 3D model for an ingredient: a bright picture-book dish, not a bare shape. */
-function makeIngredientModel(id: string, toon: Toon): THREE.Group {
-  if (id === "oil") return makeOilBottle(toon);
-  if (id === "lamb") return makeLambPieces(toon);
-  if (id === "spices") return makeWholeSpices(toon);
-  if (id === "chilli") return makeChilliBowl(toon);
-  if (id === "fennel") return makeBowl(toon, 0x9b6ef3, 0x8fbf4d);
-  if (id === "ginger") return makeBowl(toon, 0x4d9bf0, 0xd9a441);
-  if (id === "yogurt") return makeYogurtBowl(toon);
-  return makeBowl(toon, 0x2ab7b0, 0xd9a441);
+/** The 3D model for an ingredient: real-looking food, not a bare shape. */
+function makeIngredientModel(id: string, kit: KitchenKit): THREE.Group {
+  if (id === "oil") return makeOilBottle();
+  if (id === "lamb") return makeLambPieces(kit);
+  if (id === "spices") return makeWholeSpices(kit);
+  if (id === "chilli") return makeChilliBowl(kit);
+  if (id === "fennel") return makeBowl(kit.fennel);
+  if (id === "ginger") return makeBowl(kit.ginger);
+  if (id === "yogurt") return makeYogurtBowl(kit);
+  return makeBowl(kit.ginger);
 }
 
 type SceneHandlers = {
   onIngredient: (id: string) => void;
   onStir: () => void;
-  onSimmer: () => void;
+  onGas: () => void;
 };
 
 type SceneApi = {
   highlight: (ids: string[]) => void;
   addToPot: (id: string) => void;
   stir: () => void;
-  setSimmer: (on: boolean) => void;
+  setGas: (level: GasLevel) => void;
+  setSteam: (on: boolean) => void;
   setDone: () => void;
   reset: () => void;
   dispose: () => void;
@@ -296,86 +355,163 @@ type Tween = {
   duration: number;
 };
 
-const POT_MOUTH = new THREE.Vector3(0, 1.45, 0);
+const POT_MOUTH = new THREE.Vector3(0, 1.9, 0);
 
 function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandlers }): SceneApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
-  const gradientMap = makeToonGradient();
-  const toon = makeToon(gradientMap);
-  const outlineMaterial = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+  const kit = makeKitchenKit();
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x8fc4f0);
+  scene.background = new THREE.Color(0xf3e3c4);
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-  camera.position.set(0, 8.4, 8.4);
-  camera.lookAt(0, 0.4, 0.6);
+  // A soft room for the steel to reflect, so the pot looks like metal, not grey.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.7;
+  pmrem.dispose();
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1.25));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-  sun.position.set(4, 9, 5);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 5.6, 9.4);
+  camera.lookAt(0, 1.0, 0.3);
+
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6a4527, 0.75));
+
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+  sun.position.set(5, 9, 6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -8;
+  sun.shadow.camera.right = 8;
+  sun.shadow.camera.top = 8;
+  sun.shadow.camera.bottom = -8;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 30;
+  sun.shadow.bias = -0.0008;
   scene.add(sun);
-  const fire = new THREE.PointLight(0xffa03c, 1.4, 8);
+
+  const fire = new THREE.PointLight(0x6fb8ff, 2.4, 9);
   fire.position.set(0, 1.5, 0);
   scene.add(fire);
 
-  // The tiled wall behind the table
-  const wallMap = tileTexture();
-  wallMap.repeat.set(5, 2.2);
+  // The wall behind the counter, tiled
+  const wallMap = kit.tiles.clone();
+  wallMap.needsUpdate = true;
+  wallMap.repeat.set(5, 2);
   const wall = new THREE.Mesh(
     new THREE.PlaneGeometry(18, 9),
-    new THREE.MeshBasicMaterial({ map: wallMap }),
+    new THREE.MeshStandardMaterial({ map: wallMap, roughness: 0.35 }),
   );
   wall.position.set(0, 4, -4.6);
+  wall.receiveShadow = true;
   scene.add(wall);
 
-  // The yellow checkered table top
-  const tableMap = counterTexture();
-  tableMap.repeat.set(2.5, 1.3);
+  // The wooden counter top
+  const counterMap = kit.wood.clone();
+  counterMap.needsUpdate = true;
+  counterMap.repeat.set(3, 1.6);
   const counter = new THREE.Mesh(
     new THREE.BoxGeometry(16, 0.5, 8),
-    new THREE.MeshBasicMaterial({ map: tableMap }),
+    new THREE.MeshStandardMaterial({ map: counterMap, roughness: 0.75 }),
   );
   counter.position.y = -0.25;
+  counter.receiveShadow = true;
   scene.add(counter);
 
-  // A purple cutting board with a dough circle and a rolling pin, as in the reference
-  const board = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 1.2), toon(0x9b6ef3));
-  board.position.set(-4.3, 0.04, -2.1);
-  board.rotation.y = 0.12;
-  scene.add(board);
+  // A two-burner gas stove: steel body, cast-iron pan support and a knob to turn.
+  const stoveBody = new THREE.Mesh(
+    new THREE.BoxGeometry(2.9, 0.42, 2.5),
+    new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.5, metalness: 0.6 }),
+  );
+  stoveBody.position.y = 0.21;
+  stoveBody.castShadow = true;
+  stoveBody.receiveShadow = true;
+  scene.add(stoveBody);
 
-  const dough = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 28), toon(0xf2d98d));
-  dough.position.set(-4.3, 0.1, -2.1);
-  scene.add(dough);
+  const stoveTop = new THREE.Mesh(
+    new THREE.BoxGeometry(2.94, 0.04, 2.54),
+    new THREE.MeshStandardMaterial({ color: 0x8f949b, roughness: 0.35, metalness: 0.9 }),
+  );
+  stoveTop.position.y = 0.44;
+  stoveTop.receiveShadow = true;
+  scene.add(stoveTop);
 
-  const rollingPin = new THREE.Group();
-  const pinBody = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 16), toon(0xe08b3c));
-  pinBody.rotation.z = Math.PI / 2;
-  rollingPin.add(pinBody);
-  for (const side of [-1, 1]) {
-    const handle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.055, 0.055, 0.32, 12),
-      toon(0xc4702a),
-    );
-    handle.rotation.z = Math.PI / 2;
-    handle.position.x = side * 0.7;
-    rollingPin.add(handle);
+  const burner = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.55, 0.08, 32),
+    new THREE.MeshStandardMaterial({ color: 0x3a3a3f, roughness: 0.6, metalness: 0.7 }),
+  );
+  burner.position.y = 0.49;
+  scene.add(burner);
+
+  const castIron = new THREE.MeshStandardMaterial({
+    color: 0x26262a,
+    roughness: 0.75,
+    metalness: 0.5,
+  });
+  const grateRing = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.045, 10, 40), castIron);
+  grateRing.rotation.x = Math.PI / 2;
+  grateRing.position.y = 0.55;
+  scene.add(grateRing);
+  for (let index = 0; index < 4; index += 1) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.07), castIron);
+    bar.rotation.y = (index * Math.PI) / 4;
+    bar.position.y = 0.55;
+    scene.add(bar);
   }
-  rollingPin.position.set(-4.3, 0.24, -1.72);
-  rollingPin.rotation.y = 0.12;
-  scene.add(rollingPin);
 
-  // The stove: a dark round hob
-  const stove = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 0.12, 40), toon(0x3f3b63));
-  stove.position.y = 0.06;
-  scene.add(stove);
+  // The knob on the front of the stove; clicking it turns the gas on or down.
+  const knob = new THREE.Group();
+  const knobDial = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.1, 24),
+    new THREE.MeshStandardMaterial({ color: 0xd8d8dc, roughness: 0.35, metalness: 0.6 }),
+  );
+  knobDial.rotation.x = Math.PI / 2;
+  knob.add(knobDial);
+  const knobMark = new THREE.Mesh(
+    new THREE.BoxGeometry(0.035, 0.12, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0xd23b2c, roughness: 0.5 }),
+  );
+  knobMark.position.set(0, 0.07, 0.06);
+  knob.add(knobMark);
+  knob.position.set(-0.95, 0.24, 1.3);
+  knob.userData["action"] = "gas";
+  scene.add(knob);
 
-  // The pot: a purple handi with a curved wall, like the mixing bowl in the picture
+  // A second knob on the other side of the stove, which also turns the gas.
+  const knobTwo = knob.clone(true);
+  knobTwo.position.set(0.95, 0.24, 1.3);
+  knobTwo.userData["action"] = "gas";
+  scene.add(knobTwo);
+
+  // A folded kitchen towel, for the look of the place
+  const towelMap = kit.cloth.clone();
+  towelMap.needsUpdate = true;
+  const towel = new THREE.Mesh(
+    new THREE.BoxGeometry(1.1, 0.07, 0.7),
+    new THREE.MeshStandardMaterial({ map: towelMap, roughness: 0.9 }),
+  );
+  towel.position.set(4.6, 0.035, -2.4);
+  towel.rotation.y = -0.25;
+  towel.castShadow = true;
+  scene.add(towel);
+
+  // The pot: a lathed steel vessel, so its walls curve like a real handi.
+  const steel = new THREE.MeshStandardMaterial({
+    color: 0xb9bfc6,
+    metalness: 1,
+    roughness: 0.32,
+    roughnessMap: kit.steelRoughness,
+    envMapIntensity: 1.1,
+    side: THREE.DoubleSide,
+  });
+
   const pot = new THREE.Group();
+  pot.position.y = 0.42;
   const potProfile = [
     new THREE.Vector2(0.0, 0.18),
     new THREE.Vector2(0.95, 0.18),
@@ -384,76 +520,89 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     new THREE.Vector2(1.14, 1.2),
     new THREE.Vector2(1.2, 1.33),
   ];
-  const potBody = new THREE.Mesh(
-    new THREE.LatheGeometry(potProfile, 48),
-    toon(0x8b5cf6, { side: THREE.DoubleSide }),
-  );
+  const potBody = new THREE.Mesh(new THREE.LatheGeometry(potProfile, 48), steel);
+  potBody.castShadow = true;
+  potBody.receiveShadow = true;
   pot.add(potBody);
 
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.055, 12, 48), toon(0x7c4ce6));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.055, 12, 48), steel);
   rim.rotation.x = Math.PI / 2;
   rim.position.y = 1.33;
+  rim.castShadow = true;
   pot.add(rim);
 
   for (const side of [-1, 1]) {
-    const handle = new THREE.Mesh(
-      new THREE.TorusGeometry(0.24, 0.05, 10, 20, Math.PI),
-      toon(0x7c4ce6),
-    );
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 10, 20, Math.PI), steel);
     handle.rotation.set(0, side === 1 ? 0 : Math.PI, Math.PI / 2);
     handle.position.set(side * 1.2, 1.16, 0);
+    handle.castShadow = true;
     pot.add(handle);
   }
 
-  const contentsMaterial = toon(0xf59a2b);
+  const contentsMaterial = new THREE.MeshStandardMaterial({
+    color: 0x7a3b1c,
+    roughness: 0.55,
+    metalness: 0.05,
+  });
   const contents = new THREE.Mesh(new THREE.CylinderGeometry(0.97, 0.93, 1, 32), contentsMaterial);
   contents.position.y = 0.2;
   contents.scale.y = 0.05;
   pot.add(contents);
   scene.add(pot);
-  addOutlines(pot, outlineMaterial);
 
-  // Flames round the base of the pot; clicking them starts the simmer.
+  // Blue gas flames round the base of the pot, lit when the knob is turned.
   const flameGroup = new THREE.Group();
-  const flameMaterial = new THREE.MeshBasicMaterial({ color: 0xff8a1e });
+  const flameMaterial = new THREE.MeshBasicMaterial({
+    color: 0x57b6ff,
+    transparent: true,
+    opacity: 0.92,
+  });
   const flames: THREE.Mesh[] = [];
-  for (let index = 0; index < 6; index += 1) {
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 8), flameMaterial);
-    const angle = (index / 6) * Math.PI * 2;
-    flame.position.set(Math.cos(angle) * 1.3, 0.4, Math.sin(angle) * 1.3);
+  for (let index = 0; index < 14; index += 1) {
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.26, 8), flameMaterial);
+    const angle = (index / 14) * Math.PI * 2;
+    flame.position.set(Math.cos(angle) * 1.0, 0.52, Math.sin(angle) * 1.0);
+    flame.visible = false;
     flames.push(flame);
     flameGroup.add(flame);
   }
-  flameGroup.userData["action"] = "simmer";
   scene.add(flameGroup);
 
   // The spoon; clicking it stirs.
   const spoon = new THREE.Group();
-  const spoonHandle = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.05, 0.05, 1.9, 12),
-    toon(0xd4d8dd),
-  );
+  const spoonSteel = new THREE.MeshStandardMaterial({
+    color: 0xd4d8dd,
+    metalness: 1,
+    roughness: 0.25,
+    roughnessMap: kit.steelRoughness,
+  });
+  const spoonHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.9, 12), spoonSteel);
   spoonHandle.position.y = 0.9;
-  spoon.add(spoonHandle);
-  const spoonBowl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 14), toon(0xd4d8dd));
+  spoonHandle.castShadow = true;
+  const spoonBowl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 14), spoonSteel);
   spoonBowl.scale.set(1, 0.6, 1);
-  spoon.add(spoonBowl);
+  spoonBowl.castShadow = true;
+  spoon.add(spoonHandle, spoonBowl);
   spoon.position.set(3.1, 0.3, -1.6);
   spoon.rotation.z = -0.5;
   spoon.userData["action"] = "stir";
   const spoonHome = spoon.position.clone();
   scene.add(spoon);
-  addOutlines(spoon, outlineMaterial);
 
   // Ingredients on the counter
   const ingredients = new Map<string, IngredientNode>();
-  const clickables: THREE.Object3D[] = [flameGroup, spoon];
+  const clickables: THREE.Object3D[] = [knob, knobTwo, spoon];
 
   ROGAN_JOSH_INGREDIENTS.forEach((ingredient, index) => {
     const group = new THREE.Group();
-    const model = makeIngredientModel(ingredient.id, toon);
-    addOutlines(model, outlineMaterial);
-    group.add(model);
+    group.add(makeIngredientModel(ingredient.id, kit));
+    group.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (mesh.isMesh) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
 
     const label = makeLabelSprite(ingredient.short);
     // Stagger the labels so neighbours on the counter do not overlap.
@@ -504,7 +653,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
 
   // ---- state the scene keeps for itself ----
   let highlighted = new Set<string>();
-  let simmering = false;
+  let gasLevel: GasLevel = "off";
   let steamOn = false;
   let stirUntil = 0;
   let addedCount = 0;
@@ -541,7 +690,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     if (!hit) return;
     if (hit.ingredientId) handlers.current.onIngredient(hit.ingredientId);
     else if (hit.action === "stir") handlers.current.onStir();
-    else if (hit.action === "simmer") handlers.current.onSimmer();
+    else if (hit.action === "gas") handlers.current.onGas();
   }
 
   function onPointerMove(event: PointerEvent) {
@@ -574,13 +723,20 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     const delta = Math.min(clock.getDelta(), 0.05);
     const time = clock.elapsedTime;
 
+    const gasOn = gasLevel !== "off";
+    const lift = gasLevel === "high" ? 1 : gasLevel === "low" ? 0.45 : 0.001;
     for (let index = 0; index < flames.length; index += 1) {
       const flame = flames[index];
       if (!flame) continue;
-      const lift = simmering ? 1.5 : 1;
+      flame.visible = gasOn;
       flame.scale.y = lift * (1 + Math.sin(time * 11 + index) * 0.18);
     }
-    fire.intensity = (simmering ? 2.2 : 1.2) + Math.sin(time * 9) * 0.3;
+    fire.intensity = gasOn ? (gasLevel === "high" ? 2.6 : 1.2) + Math.sin(time * 9) * 0.3 : 0;
+
+    // The knob turns to where the gas is set.
+    const knobTarget = gasLevel === "off" ? 0 : gasLevel === "high" ? -0.9 : -1.7;
+    knob.rotation.z += (knobTarget - knob.rotation.z) * 0.15;
+    knobTwo.rotation.z = knob.rotation.z;
 
     ingredients.forEach((node, id) => {
       const active = highlighted.has(id);
@@ -658,23 +814,26 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     stir() {
       stirUntil = clock.elapsedTime + 1.2;
     },
-    setSimmer(on) {
-      simmering = on;
+    setGas(level) {
+      gasLevel = level;
+    },
+    setSteam(on) {
       steamOn = on;
     },
     setDone() {
-      simmering = true;
       steamOn = true;
-      contentsMaterial.color.set(0xd8452f);
+      contentsMaterial.color.set(0xa33b1f);
     },
     reset() {
       tweens.length = 0;
       addedCount = 0;
       contentsTarget = 0.05;
       contents.scale.y = 0.05;
-      contentsMaterial.color.set(0xf59a2b);
-      simmering = false;
+      contentsMaterial.color.set(0x7a3b1c);
+      gasLevel = "off";
       steamOn = false;
+      knob.rotation.z = 0;
+      knobTwo.rotation.z = 0;
       spoon.position.copy(spoonHome);
       ingredients.forEach((node) => {
         node.group.visible = true;
@@ -695,9 +854,7 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
         else material?.dispose?.();
       });
       steamTexture.dispose();
-      wallMap.dispose();
-      tableMap.dispose();
-      gradientMap.dispose();
+      for (const texture of Object.values(kit)) texture.dispose();
       renderer.dispose();
     },
   };
@@ -711,11 +868,11 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
   const handlersRef = useRef<SceneHandlers>({
     onIngredient: () => {},
     onStir: () => {},
-    onSimmer: () => {},
+    onGas: () => {},
   });
 
   const [state, setState] = useState<CookingState>(INITIAL_COOKING_STATE);
-  const [message, setMessage] = useState("Tap the mustard oil on the counter to start.");
+  const [message, setMessage] = useState("Turn the stove knob to light the gas.");
   const [simmering, setSimmering] = useState(false);
   const [webglError, setWebglError] = useState(false);
 
@@ -757,7 +914,11 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
       if (result.ok) apiRef.current?.stir();
       apply(result);
     },
-    onSimmer: () => startSimmer(),
+    onGas: () => {
+      const result = turnGas(stateRef.current);
+      apply(result);
+      if (result.ok && result.state.gas === "low") startSimmer();
+    },
   };
 
   // Build the 3D scene once the canvas is on the page.
@@ -791,8 +952,8 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
     addedRef.current = state.added;
 
     api.highlight(remainingIngredients(state));
-    const step = currentStep(state);
-    api.setSimmer(Boolean(step?.simmerSeconds) && !state.simmered && !state.done);
+    api.setGas(state.gas);
+    api.setSteam(state.gas === "low" || state.done);
     if (state.done) api.setDone();
   }, [state]);
 
@@ -813,7 +974,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
     stateRef.current = INITIAL_COOKING_STATE;
     setState(INITIAL_COOKING_STATE);
     apiRef.current?.reset();
-    setMessage("Tap the mustard oil on the counter to start.");
+    setMessage("Turn the stove knob to light the gas.");
   }
 
   const step = currentStep(state);
@@ -893,11 +1054,19 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
         <Button
           size="sm"
           variant="outline"
-          disabled={!step?.simmerSeconds || state.simmered || simmering || state.done}
-          onClick={() => startSimmer()}
+          disabled={
+            state.done ||
+            simmering ||
+            !(step?.id === "gas" || (Boolean(step?.simmerSeconds) && !state.simmered))
+          }
+          onClick={() => handlersRef.current.onGas()}
         >
           <Flame />
-          {simmering ? "Simmering…" : "Simmer"}
+          {step?.id === "gas"
+            ? "Light the gas"
+            : simmering
+              ? "Simmering…"
+              : "Turn the flame to low"}
         </Button>
         <Button size="sm" variant="ghost" onClick={restart}>
           <RotateCcw />

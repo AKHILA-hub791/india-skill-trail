@@ -60,8 +60,9 @@ VITE_SARVAM_AGENT_WORKSPACE_ID=...
 ## 3D cooking game
 
 Kashmir's Rogan Josh cooking lesson is played in 3D (three.js) instead of read-and-quiz:
-tap the ingredient the step asks for on the counter, it drops into the pot, stir with the
-spoon, then tap the flame and let it simmer. Finishing it marks the cooking skill learned.
+turn the stove knob to light the gas, tap the ingredient the step asks for on the counter,
+it drops into the pot, stir with the spoon, then turn the knob down to low and let it
+simmer. Finishing it marks the cooking skill learned.
 
 - Rules and steps: `src/lib/cooking-game.ts` (tested in `src/test/cooking-game.test.ts`)
 - The scene and the React panel: `src/components/cooking3d/RoganJoshGame.tsx`
