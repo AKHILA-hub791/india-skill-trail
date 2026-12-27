@@ -20,14 +20,19 @@ export function sarvamKey(): string {
 export function readErrorMessage(raw: string, status: number): string {
   try {
     const parsed = JSON.parse(raw) as {
-      error?: { message?: string; code?: string } | string;
+      error?: { message?: string; code?: string; request_id?: string } | string;
       message?: string;
       detail?: string;
+      request_id?: string;
     };
     const fromError = typeof parsed.error === "string" ? parsed.error : parsed.error?.message;
     const message = fromError ?? parsed.message ?? parsed.detail;
+    const requestId =
+      (typeof parsed.error === "object" ? parsed.error?.request_id : undefined) ??
+      parsed.request_id;
     if (typeof message === "string" && message.trim()) {
-      return `${message.trim()} (Sarvam ${status})`;
+      const ref = requestId ? `, ref ${requestId}` : "";
+      return `${message.trim()} (Sarvam ${status}${ref})`;
     }
   } catch {
     // Not JSON; fall through to the raw text.
@@ -38,7 +43,7 @@ export function readErrorMessage(raw: string, status: number): string {
 
 /** Statuses Sarvam's docs say to retry: a busy or briefly broken server, not a bad request. */
 const RETRY_STATUSES = new Set([429, 500, 502, 503]);
-const RETRY_DELAYS_MS = [700, 2000];
+const RETRY_DELAYS_MS = [1500];
 
 /**
  * fetch() against api.sarvam.ai with the subscription key attached and errors as thrown messages.
