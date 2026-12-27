@@ -328,11 +328,14 @@ type SceneHandlers = {
   onIngredient: (id: string) => void;
   onStir: () => void;
   onGas: () => void;
+  onOilPoured: () => void;
 };
 
 type SceneApi = {
   highlight: (ids: string[]) => void;
   addToPot: (id: string) => void;
+  pickUpOil: () => void;
+  pourOil: () => void;
   stir: () => void;
   setGas: (level: GasLevel) => void;
   setSteam: (on: boolean) => void;
@@ -651,10 +654,33 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
     scene.add(sprite);
   }
 
+  // A thin stream of oil, shown while the bottle is tilted over the pot.
+  const oilStream = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.025, 1, 10),
+    new THREE.MeshStandardMaterial({
+      color: 0xe0a81a,
+      transparent: true,
+      opacity: 0.92,
+      roughness: 0.15,
+      metalness: 0.1,
+    }),
+  );
+  oilStream.visible = false;
+  scene.add(oilStream);
+
   // ---- state the scene keeps for itself ----
   let highlighted = new Set<string>();
   let gasLevel: GasLevel = "off";
   let steamOn = false;
+
+  // The oil bottle is lifted, tilted by dragging, and poured.
+  type OilStage = "idle" | "lifting" | "lifted" | "pouring" | "returning";
+  let oilStage: OilStage = "idle";
+  let oilTilt = 0;
+  let oilTiltTarget = 0;
+  let oilPourTime = 0;
+  let oilDragStartX: number | null = null;
+  const oilLiftPoint = new THREE.Vector3(0.9, 2.5, 0.75);
   let stirUntil = 0;
   let addedCount = 0;
   let contentsTarget = 0.05;
@@ -688,17 +714,52 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   function onPointerDown(event: PointerEvent) {
     const hit = pick(event);
     if (!hit) return;
+    // The lifted oil bottle: press and drag sideways to tilt it over the pot.
+    if (hit.ingredientId === "oil" && oilStage === "lifted") {
+      oilDragStartX = event.clientX;
+      return;
+    }
     if (hit.ingredientId) handlers.current.onIngredient(hit.ingredientId);
     else if (hit.action === "stir") handlers.current.onStir();
     else if (hit.action === "gas") handlers.current.onGas();
   }
 
   function onPointerMove(event: PointerEvent) {
+    if (oilDragStartX !== null) {
+      const drag = Math.max(0, event.clientX - oilDragStartX);
+      oilTiltTarget = Math.min(drag / 140, 1) * 1.4;
+      return;
+    }
     canvas.style.cursor = pick(event) ? "pointer" : "default";
+  }
+
+  function onPointerUp() {
+    if (oilDragStartX === null) return;
+    const dragged = oilTiltTarget;
+    oilDragStartX = null;
+    if (oilStage !== "lifted") return;
+    if (dragged >= 0.8) {
+      startOilPour();
+    } else if (dragged < 0.25) {
+      // A click (no real drag) tilts the bottle and pours on its own.
+      startOilPour();
+    } else {
+      oilTiltTarget = 0;
+    }
+  }
+
+  function startOilPour() {
+    if (oilStage !== "lifted") return;
+    oilStage = "pouring";
+    oilPourTime = 0;
+    oilTiltTarget = 1.4;
+    oilStream.visible = true;
   }
 
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerUp);
 
   // ---- sizing ----
   function resize() {
@@ -791,6 +852,55 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
       sprite.scale.set(size, size, 1);
     });
 
+    // The oil bottle: lift it over the pot, tilt it, pour, then set it back down.
+    const oilNode = ingredients.get("oil");
+    if (oilNode && oilStage !== "idle") {
+      if (oilStage === "lifting") {
+        oilNode.group.position.lerp(oilLiftPoint, 0.12);
+        if (oilNode.group.position.distanceTo(oilLiftPoint) < 0.06) {
+          oilNode.group.position.copy(oilLiftPoint);
+          oilStage = "lifted";
+        }
+      } else if (oilStage === "lifted" || oilStage === "pouring") {
+        oilTilt += (oilTiltTarget - oilTilt) * 0.14;
+        oilNode.group.rotation.z = -oilTilt;
+      }
+
+      if (oilStage === "pouring") {
+        oilPourTime += delta;
+        oilNode.group.updateMatrixWorld();
+        const mouth = oilNode.group.localToWorld(new THREE.Vector3(0, 1.05, 0));
+        const target = POT_MOUTH.clone();
+        const direction = new THREE.Vector3().subVectors(target, mouth);
+        const length = Math.max(direction.length(), 0.01);
+        oilStream.position.copy(mouth).addScaledVector(direction, 0.5);
+        oilStream.scale.set(1, length, 1);
+        oilStream.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          direction.clone().normalize(),
+        );
+
+        if (oilPourTime > 1) {
+          oilStage = "returning";
+          oilStream.visible = false;
+          oilTiltTarget = 0;
+          handlers.current.onOilPoured();
+        }
+      } else if (oilStage === "returning") {
+        oilTilt += (0 - oilTilt) * 0.16;
+        oilNode.group.rotation.z = -oilTilt;
+        oilNode.group.position.lerp(oilNode.home, 0.14);
+        if (oilNode.group.position.distanceTo(oilNode.home) < 0.05) {
+          oilNode.group.position.copy(oilNode.home);
+          oilNode.group.rotation.z = 0;
+          oilNode.label.visible = true;
+          oilTilt = 0;
+          oilTiltTarget = 0;
+          oilStage = "idle";
+        }
+      }
+    }
+
     renderer.render(scene, camera);
   }
   render();
@@ -799,6 +909,17 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
   const api: SceneApi = {
     highlight(ids) {
       highlighted = new Set(ids);
+    },
+    pickUpOil() {
+      if (oilStage !== "idle") return;
+      oilStage = "lifting";
+      oilTilt = 0;
+      oilTiltTarget = 0;
+      const oilNode = ingredients.get("oil");
+      if (oilNode) oilNode.label.visible = false;
+    },
+    pourOil() {
+      startOilPour();
     },
     addToPot(id) {
       const node = ingredients.get(id);
@@ -832,13 +953,20 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
       contentsMaterial.color.set(0x7a3b1c);
       gasLevel = "off";
       steamOn = false;
+      oilStage = "idle";
+      oilTilt = 0;
+      oilTiltTarget = 0;
+      oilDragStartX = null;
+      oilStream.visible = false;
       knob.rotation.z = 0;
       knobTwo.rotation.z = 0;
       spoon.position.copy(spoonHome);
       ingredients.forEach((node) => {
         node.group.visible = true;
         node.group.position.copy(node.home);
+        node.group.rotation.set(0, 0, 0);
         node.group.scale.setScalar(1);
+        node.label.visible = true;
       });
     },
     dispose() {
@@ -846,6 +974,8 @@ function buildScene(canvas: HTMLCanvasElement, handlers: { current: SceneHandler
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerup", onPointerUp);
+      canvas.removeEventListener("pointercancel", onPointerUp);
       scene.traverse((object) => {
         const mesh = object as THREE.Mesh;
         mesh.geometry?.dispose?.();
@@ -869,6 +999,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
     onIngredient: () => {},
     onStir: () => {},
     onGas: () => {},
+    onOilPoured: () => {},
   });
 
   const [state, setState] = useState<CookingState>(INITIAL_COOKING_STATE);
@@ -908,7 +1039,22 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
   }, [apply]);
 
   handlersRef.current = {
-    onIngredient: (id) => apply(tapIngredient(stateRef.current, id)),
+    onIngredient: (id) => {
+      const current = stateRef.current;
+      // The oil is poured, not dropped in: lift the bottle and let the traveller tilt it.
+      if (
+        id === "oil" &&
+        !current.added.includes("oil") &&
+        Boolean(currentStep(current)?.needs.includes("oil"))
+      ) {
+        apiRef.current?.pickUpOil();
+        apiRef.current?.pourOil();
+        setMessage("Lift the oil bottle over the pot, then drag sideways to tilt it and pour.");
+        return;
+      }
+      apply(tapIngredient(current, id));
+    },
+    onOilPoured: () => apply(tapIngredient(stateRef.current, "oil")),
     onStir: () => {
       const result = stirPot(stateRef.current);
       if (result.ok) apiRef.current?.stir();
@@ -947,6 +1093,8 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
     if (!api) return;
 
     for (const id of state.added) {
+      // The oil bottle pours from its own spot and goes back; it does not fly into the pot.
+      if (id === "oil") continue;
       if (!addedRef.current.includes(id)) api.addToPot(id);
     }
     addedRef.current = state.added;
@@ -1037,7 +1185,7 @@ export function RoganJoshGame({ onCorrect }: { onCorrect: () => void }) {
               size="sm"
               variant={needed ? "default" : "outline"}
               disabled={used || !needed || state.done}
-              onClick={() => apply(tapIngredient(stateRef.current, ingredient.id))}
+              onClick={() => handlersRef.current.onIngredient(ingredient.id)}
             >
               {ingredient.label}
             </Button>
