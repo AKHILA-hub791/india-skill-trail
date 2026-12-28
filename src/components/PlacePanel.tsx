@@ -15,6 +15,7 @@ import {
 
 import { CookingSection } from "@/components/cooking3d/CookingSection";
 import { ThodaGame } from "@/components/archery3d/ThodaGame";
+import { GuideTip } from "@/components/GuideTip";
 import { LibraryGame } from "@/components/library3d/LibraryGame";
 import { FightGame } from "@/components/fighting3d/FightGame";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import { phrasebookFor, type PhraseGroup } from "@/data/phrasebooks";
 import { NARRATION_LANGUAGE, phrasebookLanguage } from "@/lib/bulbul";
 import type { Lesson, Place } from "@/data/places";
 import { SKILL_KEYS, type SkillKey } from "@/lib/progress";
+import { GUIDE_TIPS } from "@/lib/guide-tips";
 import { readingLesson } from "@/lib/reading";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -56,6 +58,21 @@ const SPORT_META = { label: "Sport", icon: Trophy, pointsLabel: "How it's played
 function skillMeta(place: Place, key: SkillKey) {
   if (key === "reading") return SKILL_META.reading;
   return place.skills[key].kind === "sport" ? SPORT_META : SKILL_META[key];
+}
+
+/** What the guide says at the top of a skill: the fight and the sport need their own words. */
+function guideTipFor(place: Place, key: SkillKey): string {
+  if (key === "fighting") {
+    const lesson = place.skills.fighting;
+    if (lesson.title === "Thoda") {
+      return "Move the crosshair over the legs below the red knee line and click to loose an arrow. Three hits out of five arrows win the round.";
+    }
+    if (lesson.kind === "sport") {
+      return "This place has a traditional sport rather than a fighting art — read how it is played, then answer the question.";
+    }
+    return GUIDE_TIPS.fighting;
+  }
+  return GUIDE_TIPS[key];
 }
 
 /** The lesson for a skill: reading comes from the books data, the rest from the place. */
@@ -191,6 +208,7 @@ export function PlacePanel({
               key={`${place.id}-${active}`}
               placeId={place.id}
               lesson={lessonFor(place, active)}
+              guideTip={guideTipFor(place, active)}
               pointsLabel={skillMeta(place, active).pointsLabel}
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
@@ -262,6 +280,7 @@ function endSentence(text: string): string {
 function LessonView({
   placeId,
   lesson,
+  guideTip,
   pointsLabel,
   phrasebook,
   cookingGame,
@@ -275,6 +294,8 @@ function LessonView({
 }: {
   placeId: string;
   lesson: Lesson;
+  /** What the guide says at the top of this skill. */
+  guideTip: string;
   pointsLabel: string;
   phrasebook: PhraseGroup[] | null;
   /** The cooking lesson is played as the 3D game (five dishes of the place) instead of the quiz. */
@@ -320,6 +341,8 @@ function LessonView({
           </p>
         )}
       </div>
+
+      <GuideTip text={guideTip} />
 
       <TranslateLesson text={`${lesson.intro}\n\n${lesson.points.join("\n")}`} />
 
