@@ -347,6 +347,103 @@ function appleTree(scale = 1): THREE.Group {
   return tree;
 }
 
+/** A bed of saffron crocus: purple flowers with orange stigmas, on dark soil. */
+function addSaffronField(scene: THREE.Scene): void {
+  const rows = 9;
+  const cols = 14;
+  const count = rows * cols;
+  const dummy = new THREE.Object3D();
+
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x4f7a3a, roughness: 0.9 });
+  const petalMat = new THREE.MeshStandardMaterial({
+    color: 0x7a55b8,
+    roughness: 0.8,
+    side: THREE.DoubleSide,
+  });
+  const stigmaMat = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.7 });
+
+  const stems = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.012, 0.016, 0.26, 5),
+    stemMat,
+    count,
+  );
+  const petals = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.06, 0.15), petalMat, count * 4);
+  const stigmas = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.008, 0.008, 0.1, 4),
+    stigmaMat,
+    count * 3,
+  );
+  stems.castShadow = true;
+  petals.castShadow = true;
+
+  let flower = 0;
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      const x = -8.2 + col * 1.25 + ((row % 2) * 0.5 - 0.25);
+      const z = -2.2 - row * 1.05;
+      const scale = 1.5 + ((row * 3 + col * 5) % 4) * 0.12;
+
+      dummy.position.set(x, 0.13 * scale, z);
+      dummy.rotation.set(0, (row + col) * 0.7, 0);
+      dummy.scale.setScalar(scale);
+      dummy.updateMatrix();
+      stems.setMatrixAt(flower, dummy.matrix);
+
+      for (let petal = 0; petal < 4; petal += 1) {
+        dummy.position.set(x, 0.26 * scale, z);
+        dummy.rotation.set(-0.9, (petal / 4) * Math.PI * 2 + row, 0);
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        petals.setMatrixAt(flower * 4 + petal, dummy.matrix);
+      }
+
+      for (let stigma = 0; stigma < 3; stigma += 1) {
+        dummy.position.set(x + (stigma - 1) * 0.03, 0.3 * scale, z);
+        dummy.rotation.set(0.3 * (stigma - 1), 0, 0.25 * (stigma - 1));
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        stigmas.setMatrixAt(flower * 3 + stigma, dummy.matrix);
+      }
+
+      flower += 1;
+    }
+  }
+
+  stems.instanceMatrix.needsUpdate = true;
+  petals.instanceMatrix.needsUpdate = true;
+  stigmas.instanceMatrix.needsUpdate = true;
+  scene.add(stems, petals, stigmas);
+
+  // The raised beds the flowers stand in
+  const bedMat = new THREE.MeshStandardMaterial({ color: 0x5a4530, roughness: 0.98 });
+  for (let row = 0; row < rows; row += 1) {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(19, 0.16, 0.7), bedMat);
+    bed.position.set(0, 0.08, -2.2 - row * 1.05);
+    bed.receiveShadow = true;
+    scene.add(bed);
+  }
+}
+
+/** A tall poplar, the tree that lines the roads of the Kashmir valley. */
+function poplar(height: number): THREE.Group {
+  const tree = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.2, height * 0.5, 7),
+    new THREE.MeshStandardMaterial({ color: 0x5a4a36, roughness: 0.95 }),
+  );
+  trunk.position.y = height * 0.25;
+  tree.add(trunk);
+
+  const crown = new THREE.Mesh(
+    new THREE.ConeGeometry(height * 0.22, height * 0.72, 9),
+    new THREE.MeshStandardMaterial({ color: 0x3a5a2c, roughness: 0.95 }),
+  );
+  crown.position.y = height * 0.62;
+  crown.castShadow = true;
+  tree.add(crown);
+  return tree;
+}
+
 function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => void): FarmApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -356,14 +453,17 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
 
   const cotton = crop.style === "cotton";
   const orchard = crop.style === "orchard";
+  const saffron = crop.style === "saffron";
 
   const scene = new THREE.Scene();
-  scene.background = cotton || orchard ? daySkyTexture() : skyTexture();
+  scene.background = cotton || orchard || saffron ? daySkyTexture() : skyTexture();
   scene.fog = cotton
     ? new THREE.Fog(0xcfe6f5, 55, 110)
     : orchard
       ? new THREE.Fog(0xdfe6e8, 26, 60)
-      : new THREE.Fog(0x6a7358, 22, 62);
+      : saffron
+        ? new THREE.Fog(0xdfeaf4, 40, 95)
+        : new THREE.Fog(0x6a7358, 22, 62);
 
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
   if (cotton) {
@@ -372,6 +472,9 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   } else if (orchard) {
     camera.position.set(0, 1.75, 7.6);
     camera.lookAt(0, 1.5, -5);
+  } else if (saffron) {
+    camera.position.set(0, 1.7, 6.8);
+    camera.lookAt(0, 1.1, -6);
   } else {
     camera.position.set(0, 7.4, 12);
     camera.lookAt(0, 0.6, -1.4);
@@ -518,6 +621,55 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
     net.rotation.x = -Math.PI / 2;
     net.position.set(0, 3.7, -8);
     scene.add(net);
+  } else if (saffron) {
+    // ---- the saffron beds of Pampore, as in the picture ----
+    const valleyGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ map: soilTexture(), roughness: 0.98 }),
+    );
+    valleyGround.rotation.x = -Math.PI / 2;
+    valleyGround.receiveShadow = true;
+    scene.add(valleyGround);
+
+    addSaffronField(scene);
+
+    // Poplars along the edge of the beds
+    for (let tree = 0; tree < 14; tree += 1) {
+      const tall = poplar(6 + (tree % 3) * 1.6);
+      tall.position.set(-34 + tree * 5.2, 0, -24 - (tree % 2) * 3);
+      scene.add(tall);
+    }
+
+    // The snow peaks of the Himalaya on the horizon
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x8a94a0, roughness: 0.95 });
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.9 });
+    for (const [x, z, size] of [
+      [-46, -70, 44],
+      [-8, -78, 58],
+      [34, -68, 40],
+      [64, -74, 34],
+    ] as [number, number, number][]) {
+      const peak = new THREE.Mesh(new THREE.ConeGeometry(size * 0.8, size, 6), rockMat);
+      peak.position.set(x, size / 2 - 2, z);
+      scene.add(peak);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(size * 0.32, size * 0.42, 6), snowMat);
+      cap.position.set(x, size - 2 - size * 0.21, z);
+      scene.add(cap);
+    }
+
+    // A wooden fence round the beds
+    const fenceMat = new THREE.MeshStandardMaterial({
+      map: loadTexture("wood", 1, 1),
+      roughness: 0.9,
+    });
+    for (let post = 0; post < 12; post += 1) {
+      const stake = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), fenceMat);
+      stake.position.set(-9.6 + post * 1.75, 0.45, -12.4);
+      scene.add(stake);
+    }
+    const fenceRail = new THREE.Mesh(new THREE.BoxGeometry(19.6, 0.08, 0.08), fenceMat);
+    fenceRail.position.set(0.4, 0.7, -12.4);
+    scene.add(fenceRail);
   } else {
     // ---- the forest floor ----
     const ground = new THREE.Mesh(

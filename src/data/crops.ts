@@ -2,7 +2,7 @@
 export type Crop = {
   name: string;
   /** Set on crops that grow their own kind of field (cotton field, apple orchard). */
-  style?: "cotton" | "orchard";
+  style?: "cotton" | "orchard" | "saffron";
   /** Colour of the stalk when it is ripe. */
   colour: number;
   /** Colour of the grain / fruit head. */
@@ -16,7 +16,7 @@ const crop = (
   colour: number,
   grain: number,
   height: number,
-  style?: "cotton" | "orchard",
+  style?: "cotton" | "orchard" | "saffron",
 ): Crop => ({
   name,
   colour,
@@ -26,7 +26,7 @@ const crop = (
 });
 
 export const CROPS: Record<string, Crop> = {
-  kashmir: crop("Saffron", 0x6f9e5a, 0xa855f7, 0.5),
+  kashmir: crop("Saffron", 0x4f7a3a, 0x8a5fc8, 0.35, "saffron"),
   "himachal-pradesh": crop("Apples", 0x4f8a3d, 0xd0342c, 1.2, "orchard"),
   punjab: crop("Wheat", 0xc9a227, 0xe8c547, 1.1),
   haryana: crop("Basmati rice", 0x6f9e5a, 0xe8d9a0, 1),
