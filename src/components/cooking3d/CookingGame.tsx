@@ -5,6 +5,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 
 import { Button } from "@/components/ui/button";
 import { GameTutorial } from "@/components/GameTutorial";
+import { dishImage } from "@/data/dish-images";
 import type { Dish, DishIngredient } from "@/data/dishes";
 import {
   INITIAL_COOKING_STATE,
@@ -1083,6 +1084,7 @@ export function CookingGame({
 
   const [state, setState] = useState<CookingState>(INITIAL_COOKING_STATE);
   const [message, setMessage] = useState("Turn the stove knob to light the gas.");
+  const [showNext, setShowNext] = useState(false);
   const [simmering, setSimmering] = useState(false);
   const [webglError, setWebglError] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -1192,6 +1194,16 @@ export function CookingGame({
     [],
   );
 
+  // Once the dish is ready, give it a moment to be seen before offering the next skill.
+  useEffect(() => {
+    if (!state.done) {
+      setShowNext(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowNext(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [state.done]);
+
   function restart() {
     if (simmerTimer.current !== null) {
       window.clearTimeout(simmerTimer.current);
@@ -1223,24 +1235,43 @@ export function CookingGame({
 
         {state.done && (
           <div className="absolute inset-0 grid place-items-center bg-background/70 p-4">
-            <div className="rounded-2xl border bg-card px-6 py-5 text-center shadow-lg">
+            <div className="w-full max-w-md rounded-2xl border bg-card px-6 py-5 text-center shadow-lg">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Dish ready
+                Your dish
               </p>
               <p className="mt-1 font-display text-3xl">{dish.name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                That's the cooking skill ticked. Ready for the next one?
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {onNext && (
-                  <Button size="sm" onClick={onNext}>
-                    Next skill <ArrowRight />
-                  </Button>
-                )}
-                <Button size="sm" variant="outline" onClick={restart}>
-                  <RotateCcw /> Cook it again
-                </Button>
-              </div>
+
+              {dishImage(dish.id) ? (
+                <img
+                  src={dishImage(dish.id) ?? ""}
+                  alt={`A plate of ${dish.name}`}
+                  className="mx-auto mt-3 aspect-[4/3] w-full max-w-xs rounded-xl object-cover shadow-sm"
+                />
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  There it is on the plate, in front of the stove.
+                </p>
+              )}
+
+              {showNext ? (
+                <>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    That&apos;s the cooking skill ticked. Ready for the next one?
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    {onNext && (
+                      <Button size="sm" onClick={onNext}>
+                        Next skill <ArrowRight />
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={restart}>
+                      <RotateCcw /> Cook it again
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">Look at your dish…</p>
+              )}
             </div>
           </div>
         )}
