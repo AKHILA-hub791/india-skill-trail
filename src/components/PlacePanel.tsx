@@ -15,7 +15,6 @@ import {
 
 import { CookingSection } from "@/components/cooking3d/CookingSection";
 import { FarmGame } from "@/components/farm3d/FarmGame";
-import { SaffronFields } from "@/components/farm3d/SaffronFields";
 import { ThodaGame } from "@/components/archery3d/ThodaGame";
 import { GuideTip } from "@/components/GuideTip";
 import { LibraryGame } from "@/components/library3d/LibraryGame";
@@ -215,7 +214,6 @@ export function PlacePanel({
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
               farmingGame={active === "farming"}
-              saffronGame={active === "farming" && place.id === "kashmir"}
               readingGame={active === "reading"}
               languageLesson={active === "language"}
               fightingGame={active === "fighting" && place.skills.fighting.kind !== "sport"}
@@ -289,7 +287,6 @@ function LessonView({
   phrasebook,
   cookingGame,
   farmingGame,
-  saffronGame,
   readingGame,
   languageLesson,
   fightingGame,
@@ -308,8 +305,6 @@ function LessonView({
   cookingGame: boolean;
   /** The farming lesson is grown in the 3D field instead of the quiz. */
   farmingGame: boolean;
-  /** Kashmir's saffron is played as Saffron Fields instead of the field. */
-  saffronGame: boolean;
   /** The reading lesson is read in the 3D reading room instead of the quiz. */
   readingGame: boolean;
   /** The language lesson's phrases are spoken in that language, not in English. */
@@ -358,8 +353,6 @@ function LessonView({
 
       {cookingGame ? (
         <CookingSection placeId={placeId} onCorrect={onCorrect} onNext={onNextSkill} />
-      ) : saffronGame ? (
-        <SaffronFields onCorrect={onCorrect} />
       ) : farmingGame ? (
         <FarmGame placeId={placeId} onCorrect={onCorrect} onNext={onNextSkill} />
       ) : readingGame ? (
