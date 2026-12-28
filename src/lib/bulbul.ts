@@ -127,6 +127,49 @@ const speakInput = z.object({
   languageCode: z.enum(languageCodes),
 });
 
+const TRANSLIT_URL = "https://api.sarvam.ai/transliterate";
+
+/** Indic scripts: Devanagari through Malayalam. */
+const INDIC_SCRIPT = /[\u0900-\u0D7F]/;
+const LATIN_LETTER = /[A-Za-z]/;
+
+/** Romanized text for an Indian language must be written in its own script before Bulbul reads it. */
+export function needsTransliteration(text: string, languageCode: string): boolean {
+  if (languageCode === "en-IN") return false;
+  return LATIN_LETTER.test(text) && !INDIC_SCRIPT.test(text);
+}
+
+const translitCache = new Map<string, string>();
+
+/** Turn "Namaskaram" into "నమస్కారం" (Telugu), "नमस्ते" (Hindi) and so on, so Bulbul says it right. */
+async function toNativeScript(text: string, languageCode: string, apiKey: string): Promise<string> {
+  if (!needsTransliteration(text, languageCode)) return text;
+
+  const key = `${languageCode}:${text}`;
+  const cached = translitCache.get(key);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(TRANSLIT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "api-subscription-key": apiKey },
+      body: JSON.stringify({
+        input: text,
+        source_language_code: "en-IN",
+        target_language_code: languageCode,
+      }),
+    });
+    if (!response.ok) return text;
+    const reply = (await response.json()) as { transliterated_text?: string };
+    const native = reply.transliterated_text?.trim();
+    if (!native) return text;
+    translitCache.set(key, native);
+    return native;
+  } catch {
+    return text;
+  }
+}
+
 type SarvamReply = {
   audios?: string[];
   error?: { code?: string; message?: string };
@@ -157,11 +200,15 @@ export const speakWithBulbul = createServerFn({ method: "POST" })
       throw new Error("Bulbul is not set up yet: add SARVAM_API_KEY in Lovable → More → Secrets.");
     }
 
+    // The phrasebooks are written in Latin letters ("Namaskaram"); Bulbul reads the
+    // language's own script properly, so transliterate first.
+    const spokenText = await toNativeScript(data.text, data.languageCode, apiKey);
+
     const response = await fetch(SARVAM_TTS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "api-subscription-key": apiKey },
       body: JSON.stringify({
-        text: data.text,
+        text: spokenText,
         language_code: data.languageCode,
         model: TTS_MODEL,
         speaker:

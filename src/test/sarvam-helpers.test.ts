@@ -35,3 +35,17 @@ describe("pronunciationScore", () => {
     expect(pronunciationScore("Dhanyavaad", "")).toBe(0);
   });
 });
+
+describe("needsTransliteration", () => {
+  it("asks to transliterate romanized Indian phrases", async () => {
+    const { needsTransliteration } = await import("@/lib/bulbul");
+    expect(needsTransliteration("Namaskaram", "te-IN")).toBe(true);
+    expect(needsTransliteration("Aap kaise hain?", "hi-IN")).toBe(true);
+  });
+
+  it("leaves text alone when it is already in an Indian script or is English", async () => {
+    const { needsTransliteration } = await import("@/lib/bulbul");
+    expect(needsTransliteration("నమస్కారం", "te-IN")).toBe(false);
+    expect(needsTransliteration("Hello", "en-IN")).toBe(false);
+  });
+});
