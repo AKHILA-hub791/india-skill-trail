@@ -6,7 +6,6 @@ import { GuruChat } from "@/components/GuruChat";
 import { IndiaMap, type PinStatus } from "@/components/IndiaMap";
 import { PlacePanel } from "@/components/PlacePanel";
 import { SarvamStudio } from "@/components/SarvamStudio";
-import { GuideCompanion } from "@/components/guide3d/GuideCompanion";
 import { TOUR_KEY, TourGuide } from "@/components/TourGuide";
 import { VoiceAgentWidget } from "@/components/VoiceAgentWidget";
 import { Button } from "@/components/ui/button";
@@ -171,7 +170,6 @@ function Index() {
         onClose={() => setSelected(null)}
       />
 
-      <GuideCompanion onOpenTour={() => setTourOpen(true)} />
       <TourGuide open={tourOpen} onClose={() => setTourOpen(false)} />
       <GuruChat placeName={selectedPlace?.name} />
       <SarvamStudio open={studioOpen} onOpenChange={setStudioOpen} />
