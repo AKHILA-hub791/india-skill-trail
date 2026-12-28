@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { Button } from "@/components/ui/button";
 import { GameTutorial } from "@/components/GameTutorial";
 import { cropFor, type Crop } from "@/data/crops";
+import { loadModel, loadTexture } from "@/lib/three-assets";
 
 /**
  * "Grow it in 3D" — a field of the state's own crop: mountains behind, a hut
@@ -29,6 +30,47 @@ const FARM_TUTORIAL = [
 
 const STEP_TITLES = ["Plough the field", "Sow the seeds", "Water the field", "Harvest the crop"];
 
+/** A grass texture drawn on a canvas, tiled over the ground. */
+function grassTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#6f9e5a";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let blade = 0; blade < 5000; blade += 1) {
+      ctx.fillStyle = blade % 2 === 0 ? "rgba(84,134,66,0.55)" : "rgba(126,170,94,0.5)";
+      ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 5);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(16, 16);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+/** A sky gradient drawn on a canvas. */
+function skyTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+    gradient.addColorStop(0, "#4f9fe0");
+    gradient.addColorStop(0.55, "#a8d8f0");
+    gradient.addColorStop(1, "#eaf6e4");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 4, 256);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => void): FarmApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -37,8 +79,8 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9fd0f0);
-  scene.fog = new THREE.Fog(0x9fd0f0, 30, 70);
+  scene.background = skyTexture();
+  scene.fog = new THREE.Fog(0xcfe4f0, 34, 78);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
   camera.position.set(0, 3.4, 8.2);
@@ -60,7 +102,7 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   // The land
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(80, 80),
-    new THREE.MeshStandardMaterial({ color: 0x6f9e5a, roughness: 0.95 }),
+    new THREE.MeshStandardMaterial({ map: grassTexture(), roughness: 0.95 }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -69,7 +111,7 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   // The field
   const field = new THREE.Mesh(
     new THREE.BoxGeometry(7, 0.2, 4.6),
-    new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.95 }),
+    new THREE.MeshStandardMaterial({ map: loadTexture("terracotta", 4, 3), roughness: 0.95 }),
   );
   field.position.set(0, 0.1, 0.4);
   field.receiveShadow = true;
@@ -139,14 +181,14 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   const hut = new THREE.Group();
   const wall = new THREE.Mesh(
     new THREE.BoxGeometry(2.2, 1.5, 2),
-    new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: loadTexture("wood", 2, 2), roughness: 0.85 }),
   );
   wall.position.y = 0.75;
   wall.castShadow = true;
   hut.add(wall);
   const roof = new THREE.Mesh(
     new THREE.ConeGeometry(2, 1.1, 4),
-    new THREE.MeshStandardMaterial({ color: 0x8a4a2b, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: loadTexture("terracotta", 3, 2), roughness: 0.9 }),
   );
   roof.position.y = 2;
   roof.rotation.y = Math.PI / 4;
@@ -194,6 +236,136 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
     cap.position.set(x, size - 1 - size * 0.2, z);
     scene.add(cap);
   }
+
+  // A brick wall, a concrete path, rocks, a fence, a scarecrow and a well
+  const wallBrick = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4, 1.1, 14),
+    new THREE.MeshStandardMaterial({ map: loadTexture("brick", 6, 1), roughness: 0.95 }),
+  );
+  wallBrick.position.set(9.4, 0.55, -1);
+  wallBrick.castShadow = true;
+  scene.add(wallBrick);
+
+  const path = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.6, 16),
+    new THREE.MeshStandardMaterial({ map: loadTexture("concrete", 2, 12), roughness: 0.95 }),
+  );
+  path.rotation.x = -Math.PI / 2;
+  path.position.set(4.2, 0.02, 0);
+  scene.add(path);
+
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: 0.95 });
+  for (const [x, z, size] of [
+    [-6.6, -5.4, 0.9],
+    [7.8, 3.4, 0.7],
+    [-8.8, 1.2, 0.6],
+  ] as [number, number, number][]) {
+    const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), stoneMat);
+    rock.position.set(x, size * 0.5, z);
+    rock.rotation.set(Math.random(), Math.random(), Math.random());
+    rock.castShadow = true;
+    scene.add(rock);
+  }
+
+  const fenceMat = new THREE.MeshStandardMaterial({
+    map: loadTexture("wood", 1, 1),
+    roughness: 0.9,
+  });
+  for (let post = 0; post < 8; post += 1) {
+    const stake = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12), fenceMat);
+    stake.position.set(-4.6, 0.55, -3 + post * 1.1);
+    scene.add(stake);
+  }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 8.2), fenceMat);
+  rail.position.set(-4.6, 0.85, 0.85);
+  scene.add(rail);
+
+  const scarecrow = new THREE.Group();
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8),
+    new THREE.MeshStandardMaterial({ map: loadTexture("wood", 1, 2), roughness: 0.9 }),
+  );
+  pole.position.y = 1.1;
+  scarecrow.add(pole);
+  const arms = new THREE.Mesh(
+    new THREE.BoxGeometry(1.8, 0.08, 0.08),
+    new THREE.MeshStandardMaterial({ map: loadTexture("wood", 2, 1), roughness: 0.9 }),
+  );
+  arms.position.y = 1.7;
+  scarecrow.add(arms);
+  const shirt = new THREE.Mesh(
+    new THREE.BoxGeometry(0.7, 0.8, 0.25),
+    new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.9 }),
+  );
+  shirt.position.y = 1.5;
+  scarecrow.add(shirt);
+  const hat = new THREE.Mesh(
+    new THREE.ConeGeometry(0.4, 0.35, 12),
+    new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.9 }),
+  );
+  hat.position.y = 2.35;
+  scarecrow.add(hat);
+  scarecrow.position.set(-3.4, 0, -3.4);
+  scene.add(scarecrow);
+
+  const well = new THREE.Group();
+  const ring = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.8, 0.9, 0.9, 20, 1, true),
+    new THREE.MeshStandardMaterial({
+      map: loadTexture("brick", 3, 1),
+      roughness: 0.95,
+      side: THREE.DoubleSide,
+    }),
+  );
+  ring.position.y = 0.45;
+  well.add(ring);
+  const wellRoof = new THREE.Mesh(
+    new THREE.ConeGeometry(1.1, 0.7, 4),
+    new THREE.MeshStandardMaterial({ map: loadTexture("terracotta", 2, 1), roughness: 0.9 }),
+  );
+  wellRoof.position.y = 2.1;
+  wellRoof.rotation.y = Math.PI / 4;
+  well.add(wellRoof);
+  const wellPost = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), fenceMat);
+  wellPost.position.set(-0.7, 1.5, 0);
+  well.add(wellPost);
+  const wellPost2 = wellPost.clone();
+  wellPost2.position.set(0.7, 1.5, 0);
+  well.add(wellPost2);
+  well.position.set(-6.6, 0, 2.6);
+  scene.add(well);
+
+  // The real plant models from the library, standing in as the trees
+  loadModel("tall-plant", (model) => {
+    const placements: [number, number, number][] = [
+      [-7.4, -3.2, 3.2],
+      [8.6, 1.4, 2.6],
+      [-8.6, 2.2, 2.4],
+      [4.8, -5.6, 2.8],
+    ];
+    for (const [x, z, scale] of placements) {
+      const plant = model.clone(true);
+      plant.position.set(x, 0, z);
+      plant.scale.setScalar(scale);
+      plant.rotation.y = x * 0.7;
+      scene.add(plant);
+    }
+  });
+
+  loadModel("broad-plant", (model) => {
+    const placements: [number, number, number][] = [
+      [-5.6, -4.2, 2.2],
+      [6.6, 2.8, 2],
+      [2.4, -4.4, 1.8],
+    ];
+    for (const [x, z, scale] of placements) {
+      const plant = model.clone(true);
+      plant.position.set(x, 0, z);
+      plant.scale.setScalar(scale);
+      plant.rotation.y = z;
+      scene.add(plant);
+    }
+  });
 
   // Water on the field, shown while watering
   const water = new THREE.Mesh(
