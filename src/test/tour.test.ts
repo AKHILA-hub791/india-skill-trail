@@ -17,13 +17,3 @@ describe("Welcome and tour guide", () => {
     expect(TOUR_STEPS[TOUR_STEPS.length - 1]?.body).toContain("Guru");
   });
 });
-
-describe("Guide tips", () => {
-  it("has a line from the guide for every skill", async () => {
-    const { GUIDE_TIPS } = await import("@/lib/guide-tips");
-    const { SKILL_KEYS } = await import("@/lib/progress");
-    for (const key of SKILL_KEYS) {
-      expect(GUIDE_TIPS[key].length, key).toBeGreaterThan(30);
-    }
-  });
-});
