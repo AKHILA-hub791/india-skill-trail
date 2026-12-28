@@ -11,6 +11,16 @@ export const DISH_IMAGES: Record<string, string> = {
   "kashmir-2": "/dishes/kashmir-2.jpg",
   "kashmir-3": "/dishes/kashmir-3.jpg",
   "kashmir-4": "/dishes/kashmir-4.jpg",
+  "himachal-pradesh-0": "/dishes/himachal-pradesh-0.jpg",
+  "himachal-pradesh-1": "/dishes/himachal-pradesh-1.jpg",
+  "himachal-pradesh-2": "/dishes/himachal-pradesh-2.jpg",
+  "himachal-pradesh-3": "/dishes/himachal-pradesh-3.jpg",
+  "himachal-pradesh-4": "/dishes/himachal-pradesh-4.jpg",
+  "punjab-0": "/dishes/punjab-0.jpg",
+  "punjab-1": "/dishes/punjab-1.jpg",
+  "punjab-2": "/dishes/punjab-2.jpg",
+  "punjab-3": "/dishes/punjab-3.jpg",
+  "punjab-4": "/dishes/punjab-4.jpg",
 };
 
 export function dishImage(dishId: string): string | null {
