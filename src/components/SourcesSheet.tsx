@@ -40,7 +40,54 @@ const DATA: SourceRow[] = [
   {
     label: "Fighting arts",
     value: "17 arts, 12 sports",
-    note: "Each art's weapon, outfit and move names, written from general knowledge of the art.",
+    note: "Each art's weapon, outfit and move names, written from general knowledge of the art and listed state by state below.",
+  },
+];
+
+/** The fighting art (or traditional sport) of each state, as the trail teaches it. */
+const ARTS: [string, string, string][] = [
+  ["Kashmir", "Sqay", "art"],
+  ["Himachal Pradesh", "Thoda", "sport"],
+  ["Punjab", "Gatka", "art"],
+  ["Haryana", "Kabaddi", "sport"],
+  ["Uttarakhand", "Chholiya", "art"],
+  ["Uttar Pradesh", "Kushti (Pehlwani)", "art"],
+  ["Bihar", "Pari-Khanda", "art"],
+  ["Sikkim", "Archery", "sport"],
+  ["West Bengal", "Lathi Khela", "art"],
+  ["Assam", "Khomlainai", "art"],
+  ["Arunachal Pradesh", "Babo Rope Swinging", "sport"],
+  ["Nagaland", "Aki Kiti", "art"],
+  ["Manipur", "Thang-Ta", "art"],
+  ["Mizoram", "Inbuan", "art"],
+  ["Tripura", "Boat Racing", "sport"],
+  ["Meghalaya", "Teer", "sport"],
+  ["Jharkhand", "Hockey", "sport"],
+  ["Odisha", "Paika Akhada", "art"],
+  ["Chhattisgarh", "Gedi", "sport"],
+  ["Andhra Pradesh", "Kathi Samu", "art"],
+  ["Tamil Nadu", "Silambam", "art"],
+  ["Kerala", "Kalaripayattu", "art"],
+  ["Karnataka", "Garadi Kusti", "art"],
+  ["Goa", "Football", "sport"],
+  ["Telangana", "Karra Samu", "art"],
+  ["Maharashtra", "Mardani Khel", "art"],
+  ["Madhya Pradesh", "Mallakhamb", "sport"],
+  ["Gujarat", "Kite Fighting", "sport"],
+  ["Rajasthan", "Camel Racing", "sport"],
+];
+
+/** Where the fighting arts were checked. */
+const REFERENCES: { label: string; url: string; note: string }[] = [
+  {
+    label: "Regional Martial Arts — Yuddha, ch. 15",
+    url: "https://pustakalaya-org.github.io/vol20_yuddha/chapter15_regional_martial_arts.html",
+    note: "A chapter on Kalaripayattu, Silambam, Gatka, Thang-ta, Pari-khanda, Sqay, Inbuan, Paika akhada, Lathi khela and Mardani khel, with the region each belongs to.",
+  },
+  {
+    label: "Drishti IAS — Martial art forms in India",
+    url: "https://www.drishtiias.com/daily-updates/daily-news-analysis/martial-art-forms-in-india",
+    note: "A state-wise list used to check the art each state is known for, Sqay for Kashmir among them.",
   },
 ];
 
@@ -175,6 +222,46 @@ export function SourcesSheet({
             <ul className="mt-2 space-y-2">
               {ASSETS.map((row) => (
                 <Row key={row.label} row={row} />
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Fighting arts by state
+            </h3>
+            <ul className="mt-2 grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
+              {ARTS.map(([state, art, kind]) => (
+                <li
+                  key={state}
+                  className="flex items-baseline justify-between gap-2 rounded border px-2 py-1"
+                >
+                  <span className="text-muted-foreground">{state}</span>
+                  <span className="font-medium">
+                    {art}
+                    {kind === "sport" ? (
+                      <span className="ml-1 text-xs text-muted-foreground">(sport)</span>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <h4 className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Where the arts were checked
+            </h4>
+            <ul className="mt-2 space-y-2">
+              {REFERENCES.map((item) => (
+                <li key={item.label} className="rounded-lg border px-3 py-2">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm font-semibold underline underline-offset-4 hover:text-primary"
+                  >
+                    {item.label}
+                  </a>
+                  <p className="mt-1 text-sm text-muted-foreground">{item.note}</p>
+                </li>
               ))}
             </ul>
           </section>
