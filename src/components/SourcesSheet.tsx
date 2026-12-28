@@ -240,6 +240,139 @@ const CULTURE_REFERENCES: { label: string; url: string; note: string }[] = [
   },
 ];
 
+/** The language the trail teaches for each state. */
+const LANGUAGES: [string, string][] = [
+  ["Kashmir", "Kashmiri (Koshur)"],
+  ["Himachal Pradesh", "Pahari (Kangri)"],
+  ["Punjab", "Punjabi"],
+  ["Haryana", "Haryanvi"],
+  ["Uttarakhand", "Kumaoni & Garhwali"],
+  ["Uttar Pradesh", "Hindi"],
+  ["Bihar", "Bhojpuri"],
+  ["Sikkim", "Nepali"],
+  ["West Bengal", "Bengali (Bangla)"],
+  ["Assam", "Assamese"],
+  ["Arunachal Pradesh", "Many Tongues, One Link"],
+  ["Nagaland", "Nagamese"],
+  ["Manipur", "Meiteilon (Manipuri)"],
+  ["Mizoram", "Mizo"],
+  ["Tripura", "Kokborok"],
+  ["Meghalaya", "Khasi"],
+  ["Jharkhand", "Santali"],
+  ["Odisha", "Odia"],
+  ["Chhattisgarh", "Chhattisgarhi"],
+  ["Andhra Pradesh", "Telugu"],
+  ["Tamil Nadu", "Tamil"],
+  ["Kerala", "Malayalam"],
+  ["Karnataka", "Kannada"],
+  ["Goa", "Konkani"],
+  ["Telangana", "Dakhni"],
+  ["Maharashtra", "Marathi"],
+  ["Madhya Pradesh", "Bundeli"],
+  ["Gujarat", "Gujarati"],
+  ["Rajasthan", "Marwari"],
+];
+
+/** The crop each state's 3D field grows. */
+const CROPS: [string, string][] = [
+  ["Kashmir", "Saffron"],
+  ["Himachal Pradesh", "Apples"],
+  ["Punjab", "Wheat"],
+  ["Haryana", "Basmati rice"],
+  ["Uttarakhand", "Mandua millet"],
+  ["Uttar Pradesh", "Sugarcane"],
+  ["Bihar", "Rice"],
+  ["Sikkim", "Large cardamom"],
+  ["West Bengal", "Rice"],
+  ["Assam", "Tea"],
+  ["Arunachal Pradesh", "Hill rice"],
+  ["Nagaland", "King chilli"],
+  ["Manipur", "Rice"],
+  ["Mizoram", "Ginger"],
+  ["Tripura", "Pineapple"],
+  ["Meghalaya", "Khasi mandarin"],
+  ["Jharkhand", "Rice"],
+  ["Odisha", "Rice"],
+  ["Chhattisgarh", "Rice"],
+  ["Andhra Pradesh", "Rice"],
+  ["Tamil Nadu", "Rice"],
+  ["Kerala", "Kuttanad rice"],
+  ["Karnataka", "Coffee"],
+  ["Goa", "Coconut"],
+  ["Telangana", "Cotton"],
+  ["Maharashtra", "Sugarcane"],
+  ["Madhya Pradesh", "Wheat"],
+  ["Gujarat", "Groundnut"],
+  ["Rajasthan", "Bajra"],
+];
+
+/** The five dishes of each state's 3D kitchen. */
+const DISHES: [string, string][] = [
+  ["Kashmir", "Rogan Josh · Yakhni · Dum Aloo · Haak Saag · Phirni"],
+  ["Himachal Pradesh", "Chana Madra · Siddu · Dham · Babru · Tudkiya Bhath"],
+  ["Punjab", "Sarson da Saag · Makki di Roti · Butter Chicken · Chole Bhature · Amritsari Kulcha"],
+  ["Haryana", "Bajra Khichdi · Bathua Raita · Kachri ki Sabzi · Churma · Meethe Chawal"],
+  ["Uttarakhand", "Kafuli · Aloo ke Gutke · Bhatt ki Churkani · Chainsoo · Bal Mithai"],
+  ["Uttar Pradesh", "Awadhi Biryani · Tunday Kababi · Bedmi Puri · Malaiyo · Baingan ka Bharta"],
+  ["Bihar", "Litti Chokha · Sattu Paratha · Thekua · Dal Pitha · Khaja"],
+  ["Sikkim", "Momo · Thukpa · Gundruk · Phagshapa · Sel Roti"],
+  ["West Bengal", "Shorshe Ilish · Aloo Posto · Kosha Mangsho · Cholar Dal · Sandesh"],
+  ["Assam", "Masor Tenga · Duck Curry · Til Pitha · Khar · Xaak Bhaji"],
+  ["Arunachal Pradesh", "Apong · Pika Pila · Bamboo Shoot Curry · Marua Roti · Lukter"],
+  ["Nagaland", "Smoked Pork · Galho · Axone Chicken · Zutho · Naga Fish Curry"],
+  ["Manipur", "Eromba · Ooti · Singju · Chak-Hao Kheer · Nga Thongba"],
+  ["Mizoram", "Bai · Vawksa Rep · Sanpiau · Chhum Han · Misa Mach"],
+  ["Tripura", "Mui Borok · Chakhwi · Wahan Mosdeng · Kosoi Bwtwi · Gonda"],
+  ["Meghalaya", "Jadoh · Dohkhlieh · Pumaloi · Nakham Bitchi · Tungrymbai"],
+  ["Jharkhand", "Litti · Rugra · Handia · Chilka Roti · Dhuska"],
+  ["Odisha", "Dalma · Chhena Poda · Machha Besara · Pakhala · Chakuli Pitha"],
+  ["Chhattisgarh", "Chila · Fara · Aamat · Muthia · Angakar Roti"],
+  ["Andhra Pradesh", "Gongura Pachadi · Pulihora · Pesarattu · Chicken Pulusu · Bobbatlu"],
+  ["Tamil Nadu", "Chettinad Chicken · Sambar · Rasam · Ven Pongal · Masala Dosa"],
+  ["Kerala", "Kerala Fish Curry · Appam · Avial · Puttu · Semiya Payasam"],
+  ["Karnataka", "Bisi Bele Bath · Mysore Pak · Ragi Mudde · Neer Dosa · Coorg Pandi Curry"],
+  ["Goa", "Goan Fish Curry · Pork Vindaloo · Chicken Xacuti · Bebinca · Sannas"],
+  ["Telangana", "Hyderabadi Biryani · Haleem · Mirchi ka Salan · Sarva Pindi · Qubani ka Meetha"],
+  ["Maharashtra", "Vada Pav · Misal Pav · Puran Poli · Ukadiche Modak · Sabudana Khichdi"],
+  ["Madhya Pradesh", "Poha · Bhutte ka Kees · Dal Bafla · Bhopali Seekh · Mawa Bati"],
+  ["Gujarat", "Dhokla · Undhiyu · Thepla · Handvo · Shrikhand"],
+  ["Rajasthan", "Dal Baati Churma · Laal Maas · Gatte ki Sabzi · Ker Sangri · Ghewar"],
+];
+
+/** Where the languages, crops and dishes were checked. */
+const LIVING_REFERENCES: { label: string; url: string; note: string }[] = [
+  {
+    label: "Census of India — language tables",
+    url: "https://censusindia.gov.in",
+    note: "The Census lists every scheduled language and where it is spoken — Kashmiri, Punjabi, Malayalam, Tamil, Telugu and the rest — which is what each state's language lesson is chosen from.",
+  },
+  {
+    label: "Official languages of the states",
+    url: "https://www.jagranjosh.com/general-knowledge/list-of-official-languages-of-indian-states-and-union-territories-1624022980-1",
+    note: "A state-wise list of official and second official languages, used to pick the language a state's lesson teaches.",
+  },
+  {
+    label: "Crops of India — what every state grows",
+    url: "https://soils.in/crops",
+    note: "Used for the crop each field grows: cotton for Telangana, apples for Himachal, saffron for Kashmir, tea for Assam, coffee for Karnataka.",
+  },
+  {
+    label: "Top crop-producing states (Economic Survey 2025-26)",
+    url: "https://www.bookofexams.in/notes/top-crop-producing-states-in-india/",
+    note: "The production table the crops were checked against — rice, wheat, cotton, tea, coffee, apple, saffron and the rest.",
+  },
+  {
+    label: "Famous food of the Indian states",
+    url: "https://yuvadigest.com/indian-states-and-their-famous-food/",
+    note: "A state-wise dish list used to check the five dishes of each state, from litti chokha to dal baati churma and masor tenga.",
+  },
+  {
+    label: "Indian cuisine map",
+    url: "https://www.mapsofindia.com/maps/india/indian-cuisine-map.html",
+    note: "A second state-wise list of dishes, used to check the kitchen's five dishes a state.",
+  },
+];
+
 /** Where the fighting arts were checked. */
 const REFERENCES: { label: string; url: string; note: string }[] = [
   {
@@ -414,6 +547,46 @@ export function SourcesSheet({
             </h4>
             <ul className="mt-2 space-y-2">
               {REFERENCES.map((item) => (
+                <li key={item.label} className="rounded-lg border px-3 py-2">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm font-semibold underline underline-offset-4 hover:text-primary"
+                  >
+                    {item.label}
+                  </a>
+                  <p className="mt-1 text-sm text-muted-foreground">{item.note}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Language, crop and dishes by state
+            </h3>
+            <ul className="mt-2 space-y-1 text-sm">
+              {LANGUAGES.map(([state, language]) => {
+                const crop = CROPS.find(([name]) => name === state)?.[1] ?? "";
+                const dish = DISHES.find(([name]) => name === state)?.[1] ?? "";
+                return (
+                  <li key={state} className="rounded border px-2 py-1">
+                    <span className="font-medium">{state}</span>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {language} · {crop}
+                    </span>
+                    <span className="block text-muted-foreground">{dish}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <h4 className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Where the languages, crops and dishes were checked
+            </h4>
+            <ul className="mt-2 space-y-2">
+              {LIVING_REFERENCES.map((item) => (
                 <li key={item.label} className="rounded-lg border px-3 py-2">
                   <a
                     href={item.url}
