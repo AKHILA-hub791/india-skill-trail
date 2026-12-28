@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import * as THREE from "three";
 
 import { Button } from "@/components/ui/button";
+import { GameTutorial } from "@/components/GameTutorial";
 import { makeFighterModel, type FighterModel } from "@/components/fighting3d/fighter-model";
 import { fightSounds } from "@/components/fighting3d/sounds";
 import {
@@ -266,6 +267,15 @@ function buildField(canvas: HTMLCanvasElement): ThodaApi {
   };
 }
 
+const THODA_TUTORIAL = [
+  { title: "Aim", text: "Move the mouse to put the crosshair on the target's legs." },
+  {
+    title: "Shoot",
+    text: "Click to loose an arrow. Below the red knee line scores; above it is a foul.",
+  },
+  { title: "Win the round", text: "Three hits out of five arrows win it." },
+];
+
 export function ThodaGame({ onCorrect }: { onCorrect: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const apiRef = useRef<ThodaApi | null>(null);
@@ -357,6 +367,8 @@ export function ThodaGame({ onCorrect }: { onCorrect: () => void }) {
             aria-label="Thoda archery range: aim at the legs and click to shoot"
           />
         )}
+
+        <GameTutorial id="thoda" steps={THODA_TUTORIAL} />
 
         {/* Crosshair */}
         {crosshair && state.status === "shooting" && (

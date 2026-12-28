@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import * as THREE from "three";
 
 import { Button } from "@/components/ui/button";
+import { GameTutorial } from "@/components/GameTutorial";
 import { fightingArt, type FightingArt } from "@/data/fighting-arts";
 import { advanceMatch, createMatch, type Input, type Match } from "@/lib/fight-game";
 import { cn } from "@/lib/utils";
@@ -160,6 +161,12 @@ const KEY_MOVES: Record<string, "left" | "right" | "up" | "down"> = {
   arrowdown: "down",
   s: "down",
 };
+
+const FIGHT_TUTORIAL = [
+  { title: "Move", text: "WASD or the arrow keys to walk around the mat — or use the pad below." },
+  { title: "Strike", text: "J to punch and K to kick. Get close to your rival first." },
+  { title: "Guard", text: "Hold L to block. Drain the rival's health bar to win the bout." },
+];
 
 export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => void }) {
   const config = fightingArt(art);
@@ -329,6 +336,8 @@ export function FightGame({ art, onCorrect }: { art: string; onCorrect: () => vo
         ) : (
           <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
         )}
+
+        <GameTutorial id="fighting" steps={FIGHT_TUTORIAL} />
 
         {/* Health bars over the arena */}
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center gap-3 text-xs font-semibold">

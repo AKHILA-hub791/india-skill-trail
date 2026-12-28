@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Check, RotateCcw, X } from "lucide-react";
 import * as THREE from "three";
 
 import { Button } from "@/components/ui/button";
+import { GameTutorial } from "@/components/GameTutorial";
 import { animateFighter, makeFighterModel } from "@/components/fighting3d/fighter-model";
 import { booksFor } from "@/data/books";
 import { readingPages } from "@/lib/reading";
@@ -485,6 +486,21 @@ function buildRoom(canvas: HTMLCanvasElement, onBookClick: () => void): RoomApi 
   };
 }
 
+const READING_TUTORIAL = [
+  {
+    title: "Open the book",
+    text: "Click the book on the table — or the Read button — to open it.",
+  },
+  {
+    title: "Turn the pages",
+    text: "Read the shelf, then each work, then the writers, with Next page.",
+  },
+  {
+    title: "Answer the question",
+    text: "The last page asks one question. Get it right and the skill is ticked.",
+  },
+];
+
 export function LibraryGame({ placeId, onCorrect }: { placeId: string; onCorrect: () => void }) {
   const works = booksFor(placeId);
   const pages = readingPages(placeId);
@@ -550,6 +566,8 @@ export function LibraryGame({ placeId, onCorrect }: { placeId: string; onCorrect
         ) : (
           <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
         )}
+
+        <GameTutorial id="reading" steps={READING_TUTORIAL} />
 
         <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold">
           Reading room · {works.length} legendary works

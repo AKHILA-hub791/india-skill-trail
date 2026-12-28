@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 import { Button } from "@/components/ui/button";
+import { GameTutorial } from "@/components/GameTutorial";
 import type { Dish, DishIngredient } from "@/data/dishes";
 import {
   INITIAL_COOKING_STATE,
@@ -967,6 +968,25 @@ function buildScene(
   return api;
 }
 
+const COOKING_TUTORIAL = [
+  {
+    title: "Light the stove",
+    text: "Turn the knob on the stove — or press Light the gas — and a flame comes on.",
+  },
+  {
+    title: "Add the ingredients",
+    text: "Tap an ingredient button: it drops into the pot. The dish shows what it needs.",
+  },
+  {
+    title: "Pour the oil",
+    text: "Lift the oil bottle and tilt it to pour — no pouring straight from the shelf.",
+  },
+  {
+    title: "Stir and simmer",
+    text: "Stir the pot, then turn the flame to low and wait for the dish to be ready.",
+  },
+];
+
 export function CookingGame({
   dish,
   onCorrect,
@@ -1124,6 +1144,8 @@ export function CookingGame({
         ) : (
           <canvas ref={canvasRef} className="block h-full w-full touch-none" aria-hidden="true" />
         )}
+
+        <GameTutorial id="cooking" steps={COOKING_TUTORIAL} />
 
         {state.done && (
           <div className="absolute inset-0 grid place-items-center bg-background/70 p-4">

@@ -148,7 +148,12 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                   height={32}
                   fill="transparent"
                 />
-                {isCurrent && <circle r={PIN_RADIUS} className="pin-pulse pointer-events-none fill-primary/40" />}
+                {isCurrent && (
+                  <circle
+                    r={PIN_RADIUS}
+                    className="pin-pulse pointer-events-none fill-primary/40"
+                  />
+                )}
                 <circle
                   r={PIN_RADIUS}
                   className={cn(
