@@ -118,13 +118,13 @@ const TTS_MODEL = "bulbul:v4-flash";
 /** A narration voice for each language, from the Bulbul v4 Flash persona catalog. */
 const VOICE_BY_LANGUAGE: Record<SpeechLanguageCode, string> = {
   "en-IN": "ishita_en_stories",
-  "hi-IN": "ishita_hi_edtech",
+  "hi-IN": "kavya_hi_conversational",
   "bn-IN": "roopa_bn_conversational",
   "gu-IN": "pooja_gu_conversational",
   "kn-IN": "chaitra_kn_narration",
   "ml-IN": "anagha_ml_companion",
   "mr-IN": "mrunal_mr_narration",
-  "od-IN": "jyotirmayee_or_edtech",
+  "od-IN": "barsha_or_stories",
   "pa-IN": "harpreet_pa_narration",
   "ta-IN": "meenakshi_ta_narration",
   "te-IN": "mounika_te_narration",
