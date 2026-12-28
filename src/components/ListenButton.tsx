@@ -2,12 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Pause, Play, Square, Volume2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  base64ToBlob,
-  speakWithBulbul,
-  splitForSpeech,
-  type SpeechLanguageCode,
-} from "@/lib/bulbul";
+import { base64ToBlob, splitForSpeech, type SpeechLanguageCode } from "@/lib/bulbul";
+import { prefetchSpeech, speakCached } from "@/lib/speech-cache";
 import { cn } from "@/lib/utils";
 
 export type BulbulState = "idle" | "loading" | "playing" | "paused";
@@ -93,9 +89,7 @@ export function useBulbul() {
 
     setState("loading");
     try {
-      const result = await speakWithBulbul({
-        data: { text: piece, languageCode: queue.languageCode },
-      });
+      const result = await speakCached(piece, queue.languageCode);
       if (run !== runRef.current) return;
 
       const url = URL.createObjectURL(base64ToBlob(result.audio, result.mimeType));
@@ -160,7 +154,11 @@ export function useBulbul() {
     void playFrom(runRef.current);
   }
 
-  return { state, activeKey, error, speak, stop };
+  function prefetch(text: string, languageCode: SpeechLanguageCode): void {
+    prefetchSpeech(text.trim(), languageCode);
+  }
+
+  return { state, activeKey, error, speak, stop, prefetch };
 }
 
 type ListenButtonProps = {
