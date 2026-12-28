@@ -347,29 +347,31 @@ function appleTree(scale = 1): THREE.Group {
   return tree;
 }
 
-/** A bed of saffron crocus: purple flowers with orange stigmas, on dark soil. */
+/** A bed of saffron crocus: long rows of purple flowers on dry soil, receding to the trees. */
 function addSaffronField(scene: THREE.Scene): void {
-  const rows = 9;
-  const cols = 14;
+  const rows = 18;
+  const cols = 20;
   const count = rows * cols;
   const dummy = new THREE.Object3D();
 
-  const stemMat = new THREE.MeshStandardMaterial({ color: 0x4f7a3a, roughness: 0.9 });
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x5a8a3a, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x6f9e4a, roughness: 0.9 });
   const petalMat = new THREE.MeshStandardMaterial({
-    color: 0x7a55b8,
-    roughness: 0.8,
+    color: 0x8a5fc8,
+    roughness: 0.75,
     side: THREE.DoubleSide,
   });
   const stigmaMat = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.7 });
 
   const stems = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.012, 0.016, 0.26, 5),
+    new THREE.CylinderGeometry(0.014, 0.018, 0.3, 5),
     stemMat,
     count,
   );
-  const petals = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.06, 0.15), petalMat, count * 4);
+  const leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.05, 0.34), leafMat, count * 3);
+  const petals = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.07, 0.17), petalMat, count * 4);
   const stigmas = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.008, 0.008, 0.1, 4),
+    new THREE.CylinderGeometry(0.009, 0.009, 0.11, 4),
     stigmaMat,
     count * 3,
   );
@@ -378,27 +380,36 @@ function addSaffronField(scene: THREE.Scene): void {
 
   let flower = 0;
   for (let row = 0; row < rows; row += 1) {
+    // The rows run away from the camera, one behind the other
+    const z = -2.6 - row * 1.35;
     for (let col = 0; col < cols; col += 1) {
-      const x = -8.2 + col * 1.25 + ((row % 2) * 0.5 - 0.25);
-      const z = -2.2 - row * 1.05;
-      const scale = 1.5 + ((row * 3 + col * 5) % 4) * 0.12;
+      const x = -10 + col * 1.05 + ((row % 2) * 0.5 - 0.25);
+      const scale = 1.5 + ((row * 3 + col * 5) % 4) * 0.1;
 
-      dummy.position.set(x, 0.13 * scale, z);
+      dummy.position.set(x, 0.15 * scale, z);
       dummy.rotation.set(0, (row + col) * 0.7, 0);
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
       stems.setMatrixAt(flower, dummy.matrix);
 
+      for (let leaf = 0; leaf < 3; leaf += 1) {
+        dummy.position.set(x + (leaf - 1) * 0.04, 0.2 * scale, z);
+        dummy.rotation.set(0.1, leaf * 1.1 + row, 0.12 * (leaf - 1));
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        leaves.setMatrixAt(flower * 3 + leaf, dummy.matrix);
+      }
+
       for (let petal = 0; petal < 4; petal += 1) {
-        dummy.position.set(x, 0.26 * scale, z);
-        dummy.rotation.set(-0.9, (petal / 4) * Math.PI * 2 + row, 0);
+        dummy.position.set(x, 0.3 * scale, z);
+        dummy.rotation.set(-0.95, (petal / 4) * Math.PI * 2 + row, 0);
         dummy.scale.setScalar(scale);
         dummy.updateMatrix();
         petals.setMatrixAt(flower * 4 + petal, dummy.matrix);
       }
 
       for (let stigma = 0; stigma < 3; stigma += 1) {
-        dummy.position.set(x + (stigma - 1) * 0.03, 0.3 * scale, z);
+        dummy.position.set(x + (stigma - 1) * 0.03, 0.34 * scale, z);
         dummy.rotation.set(0.3 * (stigma - 1), 0, 0.25 * (stigma - 1));
         dummy.scale.setScalar(scale);
         dummy.updateMatrix();
@@ -410,17 +421,18 @@ function addSaffronField(scene: THREE.Scene): void {
   }
 
   stems.instanceMatrix.needsUpdate = true;
+  leaves.instanceMatrix.needsUpdate = true;
   petals.instanceMatrix.needsUpdate = true;
   stigmas.instanceMatrix.needsUpdate = true;
-  scene.add(stems, petals, stigmas);
+  scene.add(stems, leaves, petals, stigmas);
 
-  // The raised beds the flowers stand in
-  const bedMat = new THREE.MeshStandardMaterial({ color: 0x5a4530, roughness: 0.98 });
-  for (let row = 0; row < rows; row += 1) {
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(19, 0.16, 0.7), bedMat);
-    bed.position.set(0, 0.08, -2.2 - row * 1.05);
-    bed.receiveShadow = true;
-    scene.add(bed);
+  // The ridges of dry soil between the rows
+  const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x9a7a52, roughness: 0.98 });
+  for (let row = 0; row <= rows; row += 1) {
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(24, 0.16, 0.55), ridgeMat);
+    ridge.position.set(0, 0.08, -2.1 - row * 1.35);
+    ridge.receiveShadow = true;
+    scene.add(ridge);
   }
 }
 
@@ -622,7 +634,7 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
     net.position.set(0, 3.7, -8);
     scene.add(net);
   } else if (saffron) {
-    // ---- the saffron beds of Pampore, as in the picture ----
+    // ---- the saffron beds, as in the photo ----
     const valleyGround = new THREE.Mesh(
       new THREE.PlaneGeometry(140, 140),
       new THREE.MeshStandardMaterial({ map: soilTexture(), roughness: 0.98 }),
@@ -633,43 +645,23 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
 
     addSaffronField(scene);
 
-    // Poplars along the edge of the beds
-    for (let tree = 0; tree < 14; tree += 1) {
-      const tall = poplar(6 + (tree % 3) * 1.6);
-      tall.position.set(-34 + tree * 5.2, 0, -24 - (tree % 2) * 3);
-      scene.add(tall);
+    // The line of trees behind the beds
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x6a7a2a, roughness: 0.95 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4a36, roughness: 0.95 });
+    for (let tree = 0; tree < 26; tree += 1) {
+      const group = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 2.4, 6), trunkMat);
+      trunk.position.y = 1.2;
+      group.add(trunk);
+      for (let blob = 0; blob < 4; blob += 1) {
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(1.5 - blob * 0.2, 10, 8), treeMat);
+        crown.position.set((blob - 1.5) * 0.6, 3 + blob * 0.5, 0);
+        group.add(crown);
+      }
+      group.position.set(-42 + tree * 3.4, 0, -30 - (tree % 3) * 2);
+      group.scale.setScalar(1 + (tree % 3) * 0.15);
+      scene.add(group);
     }
-
-    // The snow peaks of the Himalaya on the horizon
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x8a94a0, roughness: 0.95 });
-    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.9 });
-    for (const [x, z, size] of [
-      [-46, -70, 44],
-      [-8, -78, 58],
-      [34, -68, 40],
-      [64, -74, 34],
-    ] as [number, number, number][]) {
-      const peak = new THREE.Mesh(new THREE.ConeGeometry(size * 0.8, size, 6), rockMat);
-      peak.position.set(x, size / 2 - 2, z);
-      scene.add(peak);
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(size * 0.32, size * 0.42, 6), snowMat);
-      cap.position.set(x, size - 2 - size * 0.21, z);
-      scene.add(cap);
-    }
-
-    // A wooden fence round the beds
-    const fenceMat = new THREE.MeshStandardMaterial({
-      map: loadTexture("wood", 1, 1),
-      roughness: 0.9,
-    });
-    for (let post = 0; post < 12; post += 1) {
-      const stake = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), fenceMat);
-      stake.position.set(-9.6 + post * 1.75, 0.45, -12.4);
-      scene.add(stake);
-    }
-    const fenceRail = new THREE.Mesh(new THREE.BoxGeometry(19.6, 0.08, 0.08), fenceMat);
-    fenceRail.position.set(0.4, 0.7, -12.4);
-    scene.add(fenceRail);
   } else {
     // ---- the forest floor ----
     const ground = new THREE.Mesh(
