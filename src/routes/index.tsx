@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, RotateCcw } from "lucide-react";
+import { Check, Compass, RotateCcw } from "lucide-react";
 
 import { GuruChat } from "@/components/GuruChat";
 import { IndiaMap, type PinStatus } from "@/components/IndiaMap";
 import { PlacePanel } from "@/components/PlacePanel";
 import { SarvamStudio } from "@/components/SarvamStudio";
+import { TOUR_KEY, TourGuide } from "@/components/TourGuide";
 import { VoiceAgentWidget } from "@/components/VoiceAgentWidget";
 import { Button } from "@/components/ui/button";
 import { Progress as ProgressBar } from "@/components/ui/progress";
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 const TITLE = "Bharat Quest — Learn India's skills, one place at a time";
 const DESCRIPTION =
-  "Travel a map of India and pick any state in any order. In each one, learn its cooking, language, farming, dance and fighting art or traditional sport.";
+  "Travel a map of India and pick any state in any order. In each one, learn its cooking, language, farming, dance, fighting art or traditional sport, and read a legendary work.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,6 +44,16 @@ function Index() {
   const { progress, learn, reset } = useProgress();
   const [selected, setSelected] = useState<number | null>(null);
   const [studioOpen, setStudioOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+
+  // The welcome card and the tour show on the first visit, and from the Tour button after.
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem(TOUR_KEY)) setTourOpen(true);
+    } catch {
+      // Storage may be off; no tour then.
+    }
+  }, []);
 
   const statuses = useMemo<PinStatus[]>(
     () => PLACE_IDS.map((id) => placeStatus(progress, id)),
@@ -66,8 +77,8 @@ function Index() {
             Bharat <span className="text-primary">Quest</span>
           </h1>
           <p className="mt-1 hidden truncate text-sm text-muted-foreground sm:block">
-            Pick any state and learn its cooking, language, farming, dance and fighting art or
-            sport.
+            Pick any state and learn its cooking, language, farming, dance, fighting art or sport,
+            and reading.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
@@ -77,6 +88,10 @@ function Index() {
             </p>
             <ProgressBar value={(learnedCount / totalSkills) * 100} className="mt-1.5 h-2" />
           </div>
+          <Button variant="outline" size="sm" onClick={() => setTourOpen(true)}>
+            <Compass className="size-4" />
+            Tour
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setStudioOpen(true)}>
             Studio
           </Button>
@@ -134,7 +149,9 @@ function Index() {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{place.name}</span>
-                  <span className="block text-xs text-muted-foreground">{count}/5 skills</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {count}/{SKILL_KEYS.length} skills
+                  </span>
                 </span>
               </button>
             );
@@ -153,6 +170,7 @@ function Index() {
         onClose={() => setSelected(null)}
       />
 
+      <TourGuide open={tourOpen} onClose={() => setTourOpen(false)} />
       <GuruChat placeName={selectedPlace?.name} />
       <SarvamStudio open={studioOpen} onOpenChange={setStudioOpen} />
       <VoiceAgentWidget />
