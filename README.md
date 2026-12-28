@@ -1,10 +1,16 @@
-# India Skill Trail
+# Bharat Quest (India Skill Trail)
 
-ok i want u to do something like this a website basically so its like a map u jump from one level to another its all based on learning a new skill which here accounts to cooking learning a language farming and movement - dance frorm and fighting of each place in the indian map
+A map of India you travel like a game. Pick any of the 29 states — nothing is locked — and learn
+its six skills: **cooking** (a 3D kitchen with five dishes of the state), **language** (a phrasebook
+spoken by Sarvam's voices), **farming** (a 3D field of the state's crop), **dance**, its
+**fighting art or traditional sport** (3D fighting, Thoda archery) and **reading** (a legendary
+work read in a 3D reading room).
 
-This project was built with [Lovable](https://lovable.dev).
+29 states · 174 skills · 22 languages · 10 Sarvam products · all games in three.js
 
 **Live app**: https://india-skill-trail.lovable.app
+
+Built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
@@ -34,18 +40,18 @@ Add the secret in Lovable → More → Secrets (or `.env` locally):
 SARVAM_API_KEY=...
 ```
 
-| Where in the app | Sarvam product | What it does | Code |
-| --- | --- | --- | --- |
-| Lesson panel → Listen | Bulbul v4 Flash (text to speech) | Reads lessons and phrases aloud, one voice per language | `src/lib/bulbul.ts` |
-| Lesson panel → "Read in another language" | Mayura + Sarvam-Translate | Translates a lesson into any of 23 languages | `src/lib/translate.ts` |
-| Phrasebook → mic button | Saaras v4 (speech to text) | "Say it" — hears a phrase and scores how close it was | `src/lib/saaras.ts` |
-| "Ask the Guru" chat button | Sarvam 105B (chat) | A guide that answers questions about the trail | `src/lib/guru.ts` |
-| Chat mic button | Saaras v4 | Turns a spoken question into text | `src/lib/saaras.ts` |
-| Studio → Scan a page | Sarvam Vision (Document AI) | Reads a photo, scan or PDF into text | `src/lib/vision.ts` |
-| Studio → Translate a document | Document Translation | Translates a PDF/Word/sheet/slides file, layout kept | `src/lib/doc-translate.ts` |
-| Studio → Dub a video | Dubbing (Content Studio) | Dubs a short clip with the speaker's voice, plus SRT | `src/lib/dubbing.ts` |
-| Studio → Your voice | Instant Voice Cloning | Speaks a line in the traveller's own voice | `src/lib/voice-clone.ts` |
-| Floating voice-agent widget | Voice Agents (Samvaad) | Optional call/chat widget | `src/components/VoiceAgentWidget.tsx` |
+| Where in the app                          | Sarvam product                   | What it does                                            | Code                                  |
+| ----------------------------------------- | -------------------------------- | ------------------------------------------------------- | ------------------------------------- |
+| Lesson panel → Listen                     | Bulbul v4 Flash (text to speech) | Reads lessons and phrases aloud, one voice per language | `src/lib/bulbul.ts`                   |
+| Lesson panel → "Read in another language" | Mayura + Sarvam-Translate        | Translates a lesson into any of 23 languages            | `src/lib/translate.ts`                |
+| Phrasebook → mic button                   | Saaras v4 (speech to text)       | "Say it" — hears a phrase and scores how close it was   | `src/lib/saaras.ts`                   |
+| "Ask the Guru" chat button                | Sarvam 105B (chat)               | A guide that answers questions about the trail          | `src/lib/guru.ts`                     |
+| Chat mic button                           | Saaras v4                        | Turns a spoken question into text                       | `src/lib/saaras.ts`                   |
+| Studio → Scan a page                      | Sarvam Vision (Document AI)      | Reads a photo, scan or PDF into text                    | `src/lib/vision.ts`                   |
+| Studio → Translate a document             | Document Translation             | Translates a PDF/Word/sheet/slides file, layout kept    | `src/lib/doc-translate.ts`            |
+| Studio → Dub a video                      | Dubbing (Content Studio)         | Dubs a short clip with the speaker's voice, plus SRT    | `src/lib/dubbing.ts`                  |
+| Studio → Your voice                       | Instant Voice Cloning            | Speaks a line in the traveller's own voice              | `src/lib/voice-clone.ts`              |
+| Floating voice-agent widget               | Voice Agents (Samvaad)           | Optional call/chat widget                               | `src/components/VoiceAgentWidget.tsx` |
 
 The Voice Agents widget stays off until its four ids from the Voice Agents dashboard (Deploy with
 code → Embed) are set as Vite environment variables:
@@ -84,6 +90,13 @@ bout to mark the skill learned.
 - Fighter model and poses: `src/components/fighting3d/fighter-model.ts`
 - The arena, HUD and controls: `src/components/fighting3d/FightGame.tsx`
 - Wired in from `src/components/PlacePanel.tsx` when the skill is fighting
+
+## 3D farming
+
+Each state's farming lesson is a 3D scene of its own crop: cotton rows with a tractor (Telangana),
+an apple orchard (Himachal), saffron beds (Kashmir), a forest camp (the rest), with four things to
+do in order — plough, sow, water, harvest. The crop and its colours live in `src/data/crops.ts`;
+the scene is `src/components/farm3d/FarmGame.tsx`.
 
 ## Thoda — 3D archery
 
