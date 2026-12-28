@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /**
  * The welcome card and the tour guide.
  *
- * Shown once on a first visit (the flag lives in localStorage) and any time
+ * Shown at the start of every visit (the flag lives in sessionStorage) and any time
  * after from the Tour button in the header. Each step can be read aloud by
  * Sarvam Bulbul, like the rest of the trail.
  */
@@ -99,9 +99,9 @@ export function TourGuide({ open, onClose }: Props) {
 
   function finish() {
     try {
-      window.localStorage.setItem(TOUR_KEY, "1");
+      window.sessionStorage.setItem(TOUR_KEY, "1");
     } catch {
-      // Storage may be off; the tour simply shows again next time.
+      // Storage may be off; the tour simply shows again next visit.
     }
     bulbul.stop();
     onClose();

@@ -46,10 +46,10 @@ function Index() {
   const [studioOpen, setStudioOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
 
-  // The welcome card and the tour show on the first visit, and from the Tour button after.
+  // The welcome card shows at the start of every visit, and the Tour button brings it back.
   useEffect(() => {
     try {
-      if (!window.localStorage.getItem(TOUR_KEY)) setTourOpen(true);
+      if (!window.sessionStorage.getItem(TOUR_KEY)) setTourOpen(true);
     } catch {
       // Storage may be off; no tour then.
     }

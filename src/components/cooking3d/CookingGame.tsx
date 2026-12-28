@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Flame, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Check, Flame, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -967,7 +967,16 @@ function buildScene(
   return api;
 }
 
-export function CookingGame({ dish, onCorrect }: { dish: Dish; onCorrect: () => void }) {
+export function CookingGame({
+  dish,
+  onCorrect,
+  onNext,
+}: {
+  dish: Dish;
+  onCorrect: () => void;
+  /** Goes to the next skill of this place once the dish is ready. */
+  onNext?: (() => void) | undefined;
+}) {
   const oilId = dish.ingredients.find((item) => item.look === "oil")?.id ?? "oil";
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const apiRef = useRef<SceneApi | null>(null);
@@ -1114,6 +1123,30 @@ export function CookingGame({ dish, onCorrect }: { dish: Dish; onCorrect: () => 
           </div>
         ) : (
           <canvas ref={canvasRef} className="block h-full w-full touch-none" aria-hidden="true" />
+        )}
+
+        {state.done && (
+          <div className="absolute inset-0 grid place-items-center bg-background/70 p-4">
+            <div className="rounded-2xl border bg-card px-6 py-5 text-center shadow-lg">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Dish ready
+              </p>
+              <p className="mt-1 font-display text-3xl">{dish.name}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                That's the cooking skill ticked. Ready for the next one?
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {onNext && (
+                  <Button size="sm" onClick={onNext}>
+                    Next skill <ArrowRight />
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" onClick={restart}>
+                  <RotateCcw /> Cook it again
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 

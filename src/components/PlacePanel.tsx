@@ -112,6 +112,12 @@ export function PlacePanel({
 
   const complete = SKILL_KEYS.every((key) => learned.includes(key));
 
+  /** Move on to the next skill tab of this place. */
+  function nextSkill() {
+    const index = SKILL_KEYS.indexOf(active);
+    setActive(SKILL_KEYS[(index + 1) % SKILL_KEYS.length] ?? active);
+  }
+
   return (
     <Sheet open={place !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
@@ -193,6 +199,7 @@ export function PlacePanel({
               fightingGame={active === "fighting" && place.skills.fighting.kind !== "sport"}
               thodaGame={active === "fighting" && place.skills.fighting.title === "Thoda"}
               done={learned.includes(active)}
+              onNextSkill={nextSkill}
               onCorrect={() => onLearn(active)}
             />
 
@@ -263,6 +270,7 @@ function LessonView({
   fightingGame,
   thodaGame,
   done,
+  onNextSkill,
   onCorrect,
 }: {
   placeId: string;
@@ -280,6 +288,8 @@ function LessonView({
   /** Thoda (archery) is played as the 3D archery contest instead of the quiz. */
   thodaGame: boolean;
   done: boolean;
+  /** Goes to the next skill tab of the place. */
+  onNextSkill: () => void;
   onCorrect: () => void;
 }) {
   const [wrong, setWrong] = useState<number[]>([]);
@@ -314,7 +324,7 @@ function LessonView({
       <TranslateLesson text={`${lesson.intro}\n\n${lesson.points.join("\n")}`} />
 
       {cookingGame ? (
-        <CookingSection placeId={placeId} onCorrect={onCorrect} />
+        <CookingSection placeId={placeId} onCorrect={onCorrect} onNext={onNextSkill} />
       ) : readingGame ? (
         <LibraryGame placeId={placeId} onCorrect={onCorrect} />
       ) : thodaGame ? (

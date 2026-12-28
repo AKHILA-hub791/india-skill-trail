@@ -8,7 +8,16 @@ import { cn } from "@/lib/utils";
  * The cooking tab: five authentic dishes of the place, and the 3D game for the
  * one picked. Finishing a dish marks the cooking skill learned.
  */
-export function CookingSection({ placeId, onCorrect }: { placeId: string; onCorrect: () => void }) {
+export function CookingSection({
+  placeId,
+  onCorrect,
+  onNext,
+}: {
+  placeId: string;
+  onCorrect: () => void;
+  /** Goes on to the next skill once a dish is cooked. */
+  onNext?: (() => void) | undefined;
+}) {
   const dishes = useMemo(() => dishesForPlace(placeId), [placeId]);
   const [dishId, setDishId] = useState(dishes[0]?.id ?? "");
   const dish = dishes.find((item) => item.id === dishId) ?? dishes[0];
@@ -39,7 +48,7 @@ export function CookingSection({ placeId, onCorrect }: { placeId: string; onCorr
         </div>
       </div>
 
-      <CookingGame key={dish.id} dish={dish} onCorrect={onCorrect} />
+      <CookingGame key={dish.id} dish={dish} onCorrect={onCorrect} onNext={onNext} />
     </div>
   );
 }
