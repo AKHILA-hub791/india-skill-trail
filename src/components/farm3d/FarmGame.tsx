@@ -180,6 +180,124 @@ function lantern(x: number, z: number, colour: number, intensity: number): THREE
   return group;
 }
 
+/** A bright day sky with a few clouds, drawn on a canvas. */
+function daySkyTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+    gradient.addColorStop(0, "#3f86c8");
+    gradient.addColorStop(0.6, "#9fd0f0");
+    gradient.addColorStop(1, "#e8f4fb");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 512, 256);
+
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    for (let cloud = 0; cloud < 14; cloud += 1) {
+      const x = Math.random() * 512;
+      const y = 30 + Math.random() * 120;
+      const width = 40 + Math.random() * 90;
+      for (let puff = 0; puff < 4; puff += 1) {
+        ctx.beginPath();
+        ctx.ellipse(
+          x + puff * width * 0.3,
+          y + Math.sin(puff) * 8,
+          width * 0.4,
+          width * 0.18,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+/** Dry, pale farm soil, drawn on a canvas. */
+function soilTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#a89678";
+    ctx.fillRect(0, 0, 512, 512);
+    const soils = ["#8a7a5e", "#b8a482", "#6f5f48", "#c9b795", "#7a6a52"];
+    for (let patch = 0; patch < 700; patch += 1) {
+      ctx.fillStyle = soils[patch % soils.length] ?? "#a89678";
+      ctx.globalAlpha = 0.4;
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      const radius = 6 + Math.random() * 26;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, ctx.fillStyle);
+      gradient.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(10, 10);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+/** A cotton bush: a dry brown stem and branches carrying white bolls. */
+function cottonPlant(scale = 1): THREE.Group {
+  const plant = new THREE.Group();
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 0.95 });
+  const bollMat = new THREE.MeshStandardMaterial({ color: 0xf7f5ee, roughness: 0.85 });
+  const calyxMat = new THREE.MeshStandardMaterial({ color: 0x4a3a26, roughness: 0.95 });
+
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.9, 6), stemMat);
+  stem.position.y = 0.45;
+  stem.castShadow = true;
+  plant.add(stem);
+
+  for (let branch = 0; branch < 4; branch += 1) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.5, 5), stemMat);
+    arm.position.set(0, 0.4 + branch * 0.12, 0);
+    arm.rotation.z = (branch % 2 === 0 ? 1 : -1) * (0.7 + branch * 0.08);
+    arm.rotation.y = branch * 1.3;
+    plant.add(arm);
+
+    const boll = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), bollMat);
+    boll.scale.set(1, 0.9, 1);
+    boll.position.set(
+      (branch % 2 === 0 ? 1 : -1) * (0.2 + branch * 0.05),
+      0.52 + branch * 0.14,
+      Math.sin(branch) * 0.2,
+    );
+    boll.castShadow = true;
+    plant.add(boll);
+
+    const calyx = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.1, 6), calyxMat);
+    calyx.position.copy(boll.position);
+    calyx.position.y -= 0.14;
+    calyx.rotation.x = Math.PI;
+    plant.add(calyx);
+  }
+
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), bollMat);
+  top.position.y = 0.98;
+  top.castShadow = true;
+  plant.add(top);
+
+  plant.scale.setScalar(scale);
+  return plant;
+}
+
 function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => void): FarmApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -187,13 +305,20 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
+  const cotton = crop.style === "cotton";
+
   const scene = new THREE.Scene();
-  scene.background = skyTexture();
-  scene.fog = new THREE.Fog(0x6a7358, 22, 62);
+  scene.background = cotton ? daySkyTexture() : skyTexture();
+  scene.fog = cotton ? new THREE.Fog(0xcfe6f5, 55, 110) : new THREE.Fog(0x6a7358, 22, 62);
 
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
-  camera.position.set(0, 7.4, 12);
-  camera.lookAt(0, 0.6, -1.4);
+  if (cotton) {
+    camera.position.set(0, 1.9, 8.4);
+    camera.lookAt(0, 1.2, -6);
+  } else {
+    camera.position.set(0, 7.4, 12);
+    camera.lookAt(0, 0.6, -1.4);
+  }
 
   scene.add(new THREE.HemisphereLight(0xdfe8d0, 0x2a3018, 0.85));
   const sun = new THREE.DirectionalLight(0xffe6c0, 1.5);
@@ -208,184 +333,250 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   sun.shadow.camera.far = 50;
   scene.add(sun);
 
-  // ---- the forest floor ----
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(120, 120),
-    new THREE.MeshStandardMaterial({ map: terrainTexture(), roughness: 0.98 }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  let pond: THREE.Mesh | null = null;
+  let fireLight: THREE.PointLight | null = null;
+  let embers: THREE.Mesh | null = null;
 
-  // ---- the pond on the left ----
-  const pond = new THREE.Mesh(
-    new THREE.CircleGeometry(4.4, 40),
-    new THREE.MeshStandardMaterial({
-      color: 0x5f8f9e,
-      roughness: 0.15,
-      metalness: 0.35,
-      transparent: true,
-      opacity: 0.92,
-    }),
-  );
-  pond.rotation.x = -Math.PI / 2;
-  pond.position.set(-9.5, 0.02, -1.5);
-  scene.add(pond);
+  if (cotton) {
+    // ---- the cotton field, as in the picture ----
+    const cottonGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.MeshStandardMaterial({ map: soilTexture(), roughness: 0.98 }),
+    );
+    cottonGround.rotation.x = -Math.PI / 2;
+    cottonGround.receiveShadow = true;
+    scene.add(cottonGround);
 
-  const bank = new THREE.Mesh(
-    new THREE.TorusGeometry(4.5, 0.22, 6, 40),
-    new THREE.MeshStandardMaterial({ color: 0x6a5a3a, roughness: 0.95 }),
-  );
-  bank.rotation.x = Math.PI / 2;
-  bank.position.set(-9.5, 0.06, -1.5);
-  scene.add(bank);
-
-  // ---- the palm tree ----
-  const palm = palmTree();
-  palm.position.set(-6.4, 0, 0.4);
-  palm.rotation.y = 0.6;
-  scene.add(palm);
-
-  const palm2 = palmTree();
-  palm2.position.set(-11.4, 0, -5.6);
-  palm2.rotation.y = 2.1;
-  palm2.scale.setScalar(0.8);
-  scene.add(palm2);
-
-  // ---- the tent ----
-  const tent = new THREE.Group();
-  const canvasMat = new THREE.MeshStandardMaterial({
-    color: 0xc98a4a,
-    roughness: 0.9,
-    side: THREE.DoubleSide,
-  });
-  for (const side of [-1, 1]) {
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.1), canvasMat);
-    sheet.rotation.y = side * 0.9;
-    sheet.rotation.z = side * 0.12;
-    sheet.position.set(side * 0.95, 1.05, 0);
-    sheet.castShadow = true;
-    tent.add(sheet);
-  }
-  const back = new THREE.Mesh(
-    new THREE.CircleGeometry(1.05, 3),
-    new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 0.95, side: THREE.DoubleSide }),
-  );
-  back.position.set(0, 1.05, -0.9);
-  back.rotation.y = Math.PI;
-  tent.add(back);
-  tent.position.set(1.6, 0, -3.4);
-  tent.rotation.y = -0.5;
-  scene.add(tent);
-
-  // ---- the campfire ----
-  const campfire = new THREE.Group();
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x7a7a72, roughness: 0.95 });
-  for (let stone = 0; stone < 7; stone += 1) {
-    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), stoneMat);
-    const angle = (stone / 7) * Math.PI * 2;
-    rock.position.set(Math.cos(angle) * 0.5, 0.1, Math.sin(angle) * 0.5);
-    campfire.add(rock);
-  }
-  const logMat = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.95 });
-  for (let log = 0; log < 4; log += 1) {
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.8, 6), logMat);
-    stick.rotation.z = Math.PI / 2.4;
-    stick.rotation.y = (log / 4) * Math.PI;
-    stick.position.y = 0.18;
-    campfire.add(stick);
-  }
-  const embers = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 12, 8),
-    new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
-  );
-  embers.position.y = 0.16;
-  embers.scale.set(1, 0.5, 1);
-  campfire.add(embers);
-
-  const fireLight = new THREE.PointLight(0xff8a2a, 6, 14, 2);
-  fireLight.position.y = 0.6;
-  fireLight.castShadow = true;
-  campfire.add(fireLight);
-  campfire.position.set(0.6, 0, -1.2);
-  scene.add(campfire);
-
-  // ---- lanterns on the ground ----
-  scene.add(lantern(-2.6, 1.6, 0xffd98a, 2.4));
-  scene.add(lantern(3.6, 1.2, 0xffe0a0, 2.2));
-  scene.add(lantern(4.4, -2.4, 0xffd08a, 1.8));
-  scene.add(lantern(-4.4, -2.6, 0xffe4b0, 1.6));
-
-  // ---- the forest all round ----
-  let seed = 7;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  for (let tree = 0; tree < 54; tree += 1) {
-    const angle = random() * Math.PI * 2;
-    const distance = 13 + random() * 22;
-    const leafy = forestTree(4 + random() * 5);
-    leafy.position.set(Math.cos(angle) * distance, 0, Math.sin(angle) * distance - 6);
-    leafy.rotation.y = random() * Math.PI;
-    scene.add(leafy);
-  }
-
-  // Bushes near the clearing
-  const bushMat = new THREE.MeshStandardMaterial({ color: 0x39502a, roughness: 0.95 });
-  for (let bush = 0; bush < 26; bush += 1) {
-    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.3 + random() * 0.4, 8, 6), bushMat);
-    blob.scale.set(1, 0.7, 1);
-    const angle = random() * Math.PI * 2;
-    const distance = 6 + random() * 9;
-    blob.position.set(Math.cos(angle) * distance, 0.2, Math.sin(angle) * distance - 3);
-    scene.add(blob);
-  }
-
-  // A few rocks
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x6f6f66, roughness: 0.95 });
-  for (const [x, z, size] of [
-    [-3.8, -4.4, 0.6],
-    [5.6, -4.2, 0.8],
-    [7.2, 1.8, 0.5],
-  ] as [number, number, number][]) {
-    const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), rockMat);
-    rock.position.set(x, size * 0.5, z);
-    rock.rotation.set(random(), random(), random());
-    rock.castShadow = true;
-    scene.add(rock);
-  }
-
-  // The library plants, standing by the tent
-  loadModel("tall-plant", (model) => {
-    for (const [x, z, scale] of [
-      [3.4, -4.6, 1.6],
-      [-4.6, -3.4, 1.4],
-    ] as [number, number, number][]) {
-      const plant = model.clone(true);
-      plant.position.set(x, 0, z);
-      plant.scale.setScalar(scale);
-      scene.add(plant);
+    // Rows of cotton bushes running to the horizon
+    for (let row = 0; row < 9; row += 1) {
+      for (let col = 0; col < 12; col += 1) {
+        const bush = cottonPlant(0.8 + ((row * 7 + col * 3) % 5) * 0.06);
+        bush.position.set(-13 + col * 2.4 + (row % 2) * 0.5, 0, -3.4 - row * 1.9);
+        bush.rotation.y = row * 0.6 + col;
+        scene.add(bush);
+      }
     }
-  });
 
-  // ---- the rock ledge across the front ----
-  const ledge = new THREE.Mesh(
-    new THREE.BoxGeometry(26, 1.5, 4),
-    new THREE.MeshStandardMaterial({ map: loadTexture("terracotta", 6, 2), roughness: 0.98 }),
-  );
-  ledge.position.set(0, 0.55, 9.6);
-  ledge.rotation.x = -0.08;
-  ledge.receiveShadow = true;
-  scene.add(ledge);
+    // The tractor in the middle distance
+    const tractor = new THREE.Group();
+    const tractorBody = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 0.9, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.7 }),
+    );
+    tractorBody.position.y = 0.9;
+    tractorBody.castShadow = true;
+    tractor.add(tractorBody);
+    const cab = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 1, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x1f3a24, roughness: 0.7 }),
+    );
+    cab.position.set(-0.4, 1.7, 0);
+    cab.castShadow = true;
+    tractor.add(cab);
+    const tyreMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.95 });
+    for (const [x, z, radius] of [
+      [-0.9, 0.85, 0.6],
+      [0.9, 0.85, 0.45],
+      [-0.9, -0.85, 0.6],
+      [0.9, -0.85, 0.45],
+    ] as [number, number, number][]) {
+      const tyre = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.4, 14), tyreMat);
+      tyre.rotation.x = Math.PI / 2;
+      tyre.position.set(x, radius, z);
+      tractor.add(tyre);
+    }
+    tractor.position.set(1.4, 0, -19);
+    tractor.rotation.y = 0.2;
+    scene.add(tractor);
 
-  const crate = new THREE.Mesh(
-    new THREE.BoxGeometry(1.6, 1, 1.2),
-    new THREE.MeshStandardMaterial({ map: loadTexture("wood", 2, 2), roughness: 0.9 }),
-  );
-  crate.position.set(-5.4, 0.9, 8.6);
-  crate.rotation.y = 0.3;
-  scene.add(crate);
+    // A treeline along the horizon
+    const treelineMat = new THREE.MeshStandardMaterial({ color: 0x2f4a26, roughness: 0.95 });
+    for (let tree = 0; tree < 46; tree += 1) {
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(3 + (tree % 3), 8, 6), treelineMat);
+      crown.scale.set(1.4, 0.8, 1);
+      crown.position.set(-70 + tree * 3.1, 2, -46);
+      scene.add(crown);
+    }
+  } else {
+    // ---- the forest floor ----
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.MeshStandardMaterial({ map: terrainTexture(), roughness: 0.98 }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // ---- the pond on the left ----
+    pond = new THREE.Mesh(
+      new THREE.CircleGeometry(4.4, 40),
+      new THREE.MeshStandardMaterial({
+        color: 0x5f8f9e,
+        roughness: 0.15,
+        metalness: 0.35,
+        transparent: true,
+        opacity: 0.92,
+      }),
+    );
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.set(-9.5, 0.02, -1.5);
+    scene.add(pond);
+
+    const bank = new THREE.Mesh(
+      new THREE.TorusGeometry(4.5, 0.22, 6, 40),
+      new THREE.MeshStandardMaterial({ color: 0x6a5a3a, roughness: 0.95 }),
+    );
+    bank.rotation.x = Math.PI / 2;
+    bank.position.set(-9.5, 0.06, -1.5);
+    scene.add(bank);
+
+    // ---- the palm tree ----
+    const palm = palmTree();
+    palm.position.set(-6.4, 0, 0.4);
+    palm.rotation.y = 0.6;
+    scene.add(palm);
+
+    const palm2 = palmTree();
+    palm2.position.set(-11.4, 0, -5.6);
+    palm2.rotation.y = 2.1;
+    palm2.scale.setScalar(0.8);
+    scene.add(palm2);
+
+    // ---- the tent ----
+    const tent = new THREE.Group();
+    const canvasMat = new THREE.MeshStandardMaterial({
+      color: 0xc98a4a,
+      roughness: 0.9,
+      side: THREE.DoubleSide,
+    });
+    for (const side of [-1, 1]) {
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.1), canvasMat);
+      sheet.rotation.y = side * 0.9;
+      sheet.rotation.z = side * 0.12;
+      sheet.position.set(side * 0.95, 1.05, 0);
+      sheet.castShadow = true;
+      tent.add(sheet);
+    }
+    const back = new THREE.Mesh(
+      new THREE.CircleGeometry(1.05, 3),
+      new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 0.95, side: THREE.DoubleSide }),
+    );
+    back.position.set(0, 1.05, -0.9);
+    back.rotation.y = Math.PI;
+    tent.add(back);
+    tent.position.set(1.6, 0, -3.4);
+    tent.rotation.y = -0.5;
+    scene.add(tent);
+
+    // ---- the campfire ----
+    const campfire = new THREE.Group();
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x7a7a72, roughness: 0.95 });
+    for (let stone = 0; stone < 7; stone += 1) {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), stoneMat);
+      const angle = (stone / 7) * Math.PI * 2;
+      rock.position.set(Math.cos(angle) * 0.5, 0.1, Math.sin(angle) * 0.5);
+      campfire.add(rock);
+    }
+    const logMat = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.95 });
+    for (let log = 0; log < 4; log += 1) {
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.8, 6), logMat);
+      stick.rotation.z = Math.PI / 2.4;
+      stick.rotation.y = (log / 4) * Math.PI;
+      stick.position.y = 0.18;
+      campfire.add(stick);
+    }
+    embers = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 12, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
+    );
+    embers.position.y = 0.16;
+    embers.scale.set(1, 0.5, 1);
+    campfire.add(embers);
+
+    fireLight = new THREE.PointLight(0xff8a2a, 6, 14, 2);
+    fireLight.position.y = 0.6;
+    fireLight.castShadow = true;
+    campfire.add(fireLight);
+    campfire.position.set(0.6, 0, -1.2);
+    scene.add(campfire);
+
+    // ---- lanterns on the ground ----
+    scene.add(lantern(-2.6, 1.6, 0xffd98a, 2.4));
+    scene.add(lantern(3.6, 1.2, 0xffe0a0, 2.2));
+    scene.add(lantern(4.4, -2.4, 0xffd08a, 1.8));
+    scene.add(lantern(-4.4, -2.6, 0xffe4b0, 1.6));
+
+    // ---- the forest all round ----
+    let seed = 7;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let tree = 0; tree < 54; tree += 1) {
+      const angle = random() * Math.PI * 2;
+      const distance = 13 + random() * 22;
+      const leafy = forestTree(4 + random() * 5);
+      leafy.position.set(Math.cos(angle) * distance, 0, Math.sin(angle) * distance - 6);
+      leafy.rotation.y = random() * Math.PI;
+      scene.add(leafy);
+    }
+
+    // Bushes near the clearing
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x39502a, roughness: 0.95 });
+    for (let bush = 0; bush < 26; bush += 1) {
+      const blob = new THREE.Mesh(new THREE.SphereGeometry(0.3 + random() * 0.4, 8, 6), bushMat);
+      blob.scale.set(1, 0.7, 1);
+      const angle = random() * Math.PI * 2;
+      const distance = 6 + random() * 9;
+      blob.position.set(Math.cos(angle) * distance, 0.2, Math.sin(angle) * distance - 3);
+      scene.add(blob);
+    }
+
+    // A few rocks
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x6f6f66, roughness: 0.95 });
+    for (const [x, z, size] of [
+      [-3.8, -4.4, 0.6],
+      [5.6, -4.2, 0.8],
+      [7.2, 1.8, 0.5],
+    ] as [number, number, number][]) {
+      const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), rockMat);
+      rock.position.set(x, size * 0.5, z);
+      rock.rotation.set(random(), random(), random());
+      rock.castShadow = true;
+      scene.add(rock);
+    }
+
+    // The library plants, standing by the tent
+    loadModel("tall-plant", (model) => {
+      for (const [x, z, scale] of [
+        [3.4, -4.6, 1.6],
+        [-4.6, -3.4, 1.4],
+      ] as [number, number, number][]) {
+        const plant = model.clone(true);
+        plant.position.set(x, 0, z);
+        plant.scale.setScalar(scale);
+        scene.add(plant);
+      }
+    });
+
+    // ---- the rock ledge across the front ----
+    const ledge = new THREE.Mesh(
+      new THREE.BoxGeometry(26, 1.5, 4),
+      new THREE.MeshStandardMaterial({ map: loadTexture("terracotta", 6, 2), roughness: 0.98 }),
+    );
+    ledge.position.set(0, 0.55, 9.6);
+    ledge.rotation.x = -0.08;
+    ledge.receiveShadow = true;
+    scene.add(ledge);
+
+    const crate = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 1, 1.2),
+      new THREE.MeshStandardMaterial({ map: loadTexture("wood", 2, 2), roughness: 0.9 }),
+    );
+    crate.position.set(-5.4, 0.9, 8.6);
+    crate.rotation.y = 0.3;
+    scene.add(crate);
+  }
 
   // ---- the field the crop is grown in ----
   const field = new THREE.Mesh(
@@ -423,20 +614,21 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   const headMat = new THREE.MeshStandardMaterial({ color: crop.grain, roughness: 0.7 });
   for (let row = 0; row < 6; row += 1) {
     for (let col = 0; col < 11; col += 1) {
-      const plant = new THREE.Group();
-      const stalk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.035, 0.045, crop.height, 6),
-        stalkMat,
-      );
-      stalk.position.y = crop.height / 2;
-      stalk.castShadow = true;
-      plant.add(stalk);
+      const plant = cotton ? cottonPlant(0.75) : new THREE.Group();
+      if (!cotton) {
+        const stalk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.035, 0.045, crop.height, 6),
+          stalkMat,
+        );
+        stalk.position.y = crop.height / 2;
+        stalk.castShadow = true;
+        plant.add(stalk);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), headMat);
-      head.scale.set(1, 1.5, 1);
-      head.position.y = crop.height + 0.05;
-      plant.add(head);
-
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), headMat);
+        head.scale.set(1, 1.5, 1);
+        head.position.y = crop.height + 0.05;
+        plant.add(head);
+      }
       plant.position.set(-2.75 + col * 0.55, 0.22, 1.9 + row * 0.6);
       plant.scale.setScalar(0.001);
       plants.add(plant);
@@ -512,16 +704,18 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
     clock.getDelta();
     const time = clock.elapsedTime;
 
-    // The campfire flickers
-    fireLight.intensity = 5 + Math.sin(time * 9) * 1.2 + Math.sin(time * 17) * 0.6;
-    embers.scale.y = 0.5 + Math.sin(time * 8) * 0.08;
-
-    // The pond shimmers
-    (pond.material as THREE.MeshStandardMaterial).color.setHSL(
-      0.52,
-      0.28,
-      0.42 + Math.sin(time * 1.4) * 0.03,
-    );
+    // The campfire flickers and the pond shimmers (camp scene only)
+    if (fireLight) {
+      fireLight.intensity = 5 + Math.sin(time * 9) * 1.2 + Math.sin(time * 17) * 0.6;
+    }
+    if (embers) embers.scale.y = 0.5 + Math.sin(time * 8) * 0.08;
+    if (pond) {
+      (pond.material as THREE.MeshStandardMaterial).color.setHSL(
+        0.52,
+        0.28,
+        0.42 + Math.sin(time * 1.4) * 0.03,
+      );
+    }
 
     const target = targetStep >= 3 ? 1 : 0;
     growth += (target - growth) * 0.06;
