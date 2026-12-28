@@ -151,6 +151,7 @@ export function PlacePanel({
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
               readingGame={active === "reading"}
+              languageLesson={active === "language"}
               fightingGame={active === "fighting" && place.skills.fighting.kind !== "sport"}
               thodaGame={active === "fighting" && place.skills.fighting.title === "Thoda"}
               done={learned.includes(active)}
@@ -212,6 +213,7 @@ function LessonView({
   phrasebook,
   cookingGame,
   readingGame,
+  languageLesson,
   fightingGame,
   thodaGame,
   done,
@@ -225,6 +227,8 @@ function LessonView({
   cookingGame: boolean;
   /** The reading lesson is read in the 3D reading room instead of the quiz. */
   readingGame: boolean;
+  /** The language lesson's phrases are spoken in that language, not in English. */
+  languageLesson: boolean;
   /** The fighting lesson is played as the 3D fight instead of the quiz. */
   fightingGame: boolean;
   /** Thoda (archery) is played as the 3D archery contest instead of the quiz. */
@@ -235,7 +239,11 @@ function LessonView({
   const [wrong, setWrong] = useState<number[]>([]);
   const bulbul = useBulbul();
   const phraseLanguage = phrasebookLanguage(placeId);
-  const narration = lessonNarration(lesson, phrasebook);
+  // On a language lesson the phrases are spoken by their own language's voice,
+  // so the English narration only reads the title and the intro.
+  const narration = languageLesson
+    ? [lesson.title, lesson.intro].map(endSentence).join(" ")
+    : lessonNarration(lesson, phrasebook);
   const narrationState: BulbulState = bulbul.activeKey === NARRATION_KEY ? bulbul.state : "idle";
 
   return (
@@ -303,6 +311,38 @@ function LessonView({
                   </dl>
                 </section>
               ))}
+            </div>
+          ) : languageLesson ? (
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                {pointsLabel}
+              </h4>
+              <dl className="mt-3 divide-y rounded-xl border bg-card">
+                {lesson.points.map((point) => {
+                  const [phrase = point, ...rest] = point.split(" — ");
+                  const meaning = rest.join(" — ");
+                  const phraseKey = `phrase:${phrase}`;
+                  const phraseState: BulbulState =
+                    bulbul.activeKey === phraseKey ? bulbul.state : "idle";
+                  const language = phrasebookLanguage(placeId);
+                  return (
+                    <div
+                      key={point}
+                      onPointerEnter={() => bulbul.prefetch(phrase, language)}
+                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-2.5 text-sm"
+                    >
+                      <dt className="min-w-0 font-semibold">{phrase}</dt>
+                      <dd className="min-w-0 text-muted-foreground">{meaning}</dd>
+                      <SpeakIconButton
+                        state={phraseState}
+                        onToggle={() => bulbul.speak(phrase, language, phraseKey)}
+                        label={`Hear "${phrase}"`}
+                      />
+                      <SayItButton phrase={phrase} languageCode={language} />
+                    </div>
+                  );
+                })}
+              </dl>
             </div>
           ) : (
             <div>

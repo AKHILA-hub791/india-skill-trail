@@ -27,17 +27,27 @@ export type SpeechLanguageCode = (typeof SPEECH_LANGUAGES)[number]["code"];
 /** Lessons are written in English, so that is the voice that reads them. */
 export const NARRATION_LANGUAGE: SpeechLanguageCode = "en-IN";
 
-/** Place id → the language its phrasebook is spoken in (only the places that have a phrasebook). */
-const PHRASEBOOK_LANGUAGE: Record<string, SpeechLanguageCode> = {
+/**
+ * Place id → the voice its language lesson and phrasebook are spoken in.
+ * Bulbul speaks 10 Indian languages; places whose language is not one of them
+ * (Kashmiri, Khasi, Santali, Konkani…) fall back to the English voice.
+ */
+export const PLACE_LANGUAGE: Record<string, SpeechLanguageCode> = {
   "uttar-pradesh": "hi-IN",
+  punjab: "pa-IN",
   "west-bengal": "bn-IN",
+  gujarat: "gu-IN",
+  karnataka: "kn-IN",
+  kerala: "ml-IN",
+  maharashtra: "mr-IN",
+  odisha: "od-IN",
   "tamil-nadu": "ta-IN",
   "andhra-pradesh": "te-IN",
 };
 
 /** The voice for a place's phrases; English for places whose language Bulbul does not speak. */
 export function phrasebookLanguage(placeId: string): SpeechLanguageCode {
-  return PHRASEBOOK_LANGUAGE[placeId] ?? NARRATION_LANGUAGE;
+  return PLACE_LANGUAGE[placeId] ?? NARRATION_LANGUAGE;
 }
 
 export const MAX_SPEECH_CHARS = 1200;

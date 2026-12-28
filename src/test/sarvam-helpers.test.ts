@@ -49,3 +49,21 @@ describe("needsTransliteration", () => {
     expect(needsTransliteration("Hello", "en-IN")).toBe(false);
   });
 });
+
+describe("place language voices", () => {
+  it("speaks each language lesson in its own language where Bulbul has one", async () => {
+    const { phrasebookLanguage } = await import("@/lib/bulbul");
+    expect(phrasebookLanguage("kerala")).toBe("ml-IN");
+    expect(phrasebookLanguage("karnataka")).toBe("kn-IN");
+    expect(phrasebookLanguage("gujarat")).toBe("gu-IN");
+    expect(phrasebookLanguage("maharashtra")).toBe("mr-IN");
+    expect(phrasebookLanguage("odisha")).toBe("od-IN");
+    expect(phrasebookLanguage("punjab")).toBe("pa-IN");
+  });
+
+  it("falls back to English where Bulbul has no voice for the language", async () => {
+    const { phrasebookLanguage } = await import("@/lib/bulbul");
+    expect(phrasebookLanguage("kashmir")).toBe("en-IN");
+    expect(phrasebookLanguage("meghalaya")).toBe("en-IN");
+  });
+});
