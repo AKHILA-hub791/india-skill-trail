@@ -77,6 +77,169 @@ const ARTS: [string, string, string][] = [
   ["Rajasthan", "Camel Racing", "sport"],
 ];
 
+/** The dance form the trail teaches for each state. */
+const DANCES: [string, string][] = [
+  ["Kashmir", "Rouf"],
+  ["Himachal Pradesh", "Nati"],
+  ["Punjab", "Bhangra"],
+  ["Haryana", "Phag"],
+  ["Uttarakhand", "Jhora"],
+  ["Uttar Pradesh", "Kathak"],
+  ["Bihar", "Jat-Jatin"],
+  ["Sikkim", "Singhi Chham"],
+  ["West Bengal", "Purulia Chhau"],
+  ["Assam", "Bihu"],
+  ["Arunachal Pradesh", "Ponung"],
+  ["Nagaland", "Chang Lo"],
+  ["Manipur", "Manipuri Ras Leela"],
+  ["Mizoram", "Cheraw"],
+  ["Tripura", "Hojagiri"],
+  ["Meghalaya", "Wangala"],
+  ["Jharkhand", "Jhumair"],
+  ["Odisha", "Odissi"],
+  ["Chhattisgarh", "Panthi"],
+  ["Andhra Pradesh", "Kuchipudi"],
+  ["Tamil Nadu", "Bharatanatyam"],
+  ["Kerala", "Kathakali"],
+  ["Karnataka", "Yakshagana"],
+  ["Goa", "Fugdi"],
+  ["Telangana", "Perini Sivatandavam"],
+  ["Maharashtra", "Lavani"],
+  ["Madhya Pradesh", "Matki"],
+  ["Gujarat", "Garba"],
+  ["Rajasthan", "Ghoomar"],
+];
+
+/** The legendary works the reading room offers, three a state. */
+const WORKS: [string, string][] = [
+  ["Kashmir", "Rajatarangini — Kalhana · Kathasaritsagara — Somadeva · Vakhs of Lal Ded — Lal Ded"],
+  [
+    "Himachal Pradesh",
+    "Usne Kaha Tha — Chandradhar Sharma Guleri · Lal Tin Ki Chhat — Nirmal Verma · Jhutha Sach — Yashpal",
+  ],
+  ["Punjab", "Heer — Waris Shah · Pinjar — Amrita Pritam · Marhi Da Deeva — Gurdial Singh"],
+  [
+    "Haryana",
+    "Harshacharita — Banabhatta · Bhagavad Gita — Traditionally Vyasa · Musaddas-e-Hali — Altaf Hussain Hali",
+  ],
+  [
+    "Uttarakhand",
+    "Rajula Malushahi — Kumaoni bards · Chidambara — Sumitranandan Pant · Man-Eaters of Kumaon — Jim Corbett",
+  ],
+  [
+    "Uttar Pradesh",
+    "Ramcharitmanas — Tulsidas · Godan — Munshi Premchand · Madhushala — Harivansh Rai Bachchan",
+  ],
+  [
+    "Bihar",
+    "Padavali — Vidyapati · Maila Anchal — Phanishwar Nath Renu · Rashmirathi — Ramdhari Singh Dinkar",
+  ],
+  [
+    "Sikkim",
+    "History of Sikkim — Thutob Namgyal and Yeshe Dolma · The King's Harvest — Chetan Raj Shrestha · The Light of His Clan — Chetan Raj Shrestha",
+  ],
+  [
+    "West Bengal",
+    "Gitanjali — Rabindranath Tagore · Pather Panchali — Bibhutibhushan Bandyopadhyay · Anandamath — Bankim Chandra Chattopadhyay",
+  ],
+  [
+    "Assam",
+    "Saptakanda Ramayana — Madhava Kandali · Burhi Aair Sadhu — Lakshminath Bezbaroa · The Moth-Eaten Howdah of the Tusker — Indira Goswami",
+  ],
+  [
+    "Arunachal Pradesh",
+    "Paharor Xile Xile — Lummer Dai · Mauna Ounth Mukhar Hriday — Yeshe Dorjee Thongchi · The Legends of Pensam — Mamang Dai",
+  ],
+  [
+    "Nagaland",
+    "When the River Sleeps — Easterine Kire · These Hills Called Home — Temsula Ao · A Naga Village Remembered — Easterine Kire",
+  ],
+  [
+    "Manipur",
+    "Khamba Thoibi Sheireng — Hijam Anganghal · Cheitharol Kumbaba — Royal court scribes · Boro Saheb Ongbi Sanatombi — M. K. Binodini Devi",
+  ],
+  ["Mizoram", "Hawilopari — L. Biakliana · Rinawmin — James Dokhuma · Zorami — Malsawmi Jacob"],
+  [
+    "Tripura",
+    "Rajmala — Court poets of Tripura · Hachuk Khurio — Sudhanwa Debbarma · Rajarshi — Rabindranath Tagore",
+  ],
+  [
+    "Meghalaya",
+    "Ki Sngi Barim U Hynniew Trep — Soso Tham · Katta Agana — Garo storytellers · Around the Hearth — Kynpham Sing Nongkynrih",
+  ],
+  [
+    "Jharkhand",
+    "Aranyer Adhikar — Mahasweta Devi · Nagare Ki Tarah Bajte Shabd — Nirmala Putul · The Mysterious Ailment of Rupi Baskey — Hansda Sowvendra Shekhar",
+  ],
+  [
+    "Odisha",
+    "Sarala Mahabharata — Sarala Das · Chha Mana Atha Guntha — Fakir Mohan Senapati · Paraja — Gopinath Mohanty",
+  ],
+  [
+    "Chhattisgarh",
+    "Lorik-Chanda — Folk singers of Chhattisgarh · Chand Ka Munh Tedha Hai — G. M. Muktibodh · Deewar Mein Ek Khirkee Rahati Thi — Vinod Kumar Shukla",
+  ],
+  [
+    "Andhra Pradesh",
+    "Andhra Mahabharatam — Nannaya, Tikkana and Errana · Kanyasulkam — Gurajada Apparao · Maha Prasthanam — Sri Sri",
+  ],
+  [
+    "Tamil Nadu",
+    "Tirukkural — Thiruvalluvar · Silappatikaram — Ilango Adigal · Ponniyin Selvan — Kalki Krishnamurthy",
+  ],
+  [
+    "Kerala",
+    "Adhyatma Ramayanam — Thunchaththu Ezhuthachan · Chemmeen — Thakazhi Sivasankara Pillai · Khasakkinte Itihasam — O. V. Vijayan",
+  ],
+  [
+    "Karnataka",
+    "Kavirajamarga — Court of Amoghavarsha · Sri Ramayana Darshanam — Kuvempu · Samskara — U. R. Ananthamurthy",
+  ],
+  [
+    "Goa",
+    "Kristapurana — Thomas Stephens · Sorrowing Lies My Land — Lambert Mascarenhas · Acchev — Pundalik Naik",
+  ],
+  [
+    "Telangana",
+    "Andhra Mahabhagavatam — Bammera Potana · Chillara Devullu — Dasarathi Rangacharya · Viswambhara — C. Narayana Reddy",
+  ],
+  [
+    "Maharashtra",
+    "Dnyaneshwari — Sant Dnyaneshwar · Tukaram Gatha — Sant Tukaram · Mrityunjay — Shivaji Sawant",
+  ],
+  [
+    "Madhya Pradesh",
+    "Meghaduta — Kalidasa · Jhansi Ki Rani — Subhadra Kumari Chauhan · Viklang Shraddha Ka Daur — Harishankar Parsai",
+  ],
+  [
+    "Gujarat",
+    "Saraswatichandra — Govardhanram Tripathi · My Experiments with Truth — M. K. Gandhi · Poems of Narsinh Mehta — Narsinh Mehta",
+  ],
+  [
+    "Rajasthan",
+    "Prithviraj Raso — Traditionally Chand Bardai · Padavali of Mirabai — Mirabai · Batan Ri Phulwari — Vijaydan Detha",
+  ],
+];
+
+/** Where the dances and the works were checked. */
+const CULTURE_REFERENCES: { label: string; url: string; note: string }[] = [
+  {
+    label: "Folk Dances of India — state-wise list",
+    url: "https://www.bookofexams.in/notes/folk-dances-of-india-state-wise/",
+    note: "Used to check the dance named for each state: Rouf for Kashmir, Nati for Himachal, Bhangra for Punjab, Phag for Haryana, Jat-Jatin for Bihar, Singhi Chham for Sikkim, Cheraw for Mizoram, Hojagiri for Tripura and so on.",
+  },
+  {
+    label: "Folk Dances of India — Testbook",
+    url: "https://testbook.com/prep/upsc/folk-dances-of-india/",
+    note: "A second state-wise list, with the dances of the North-East and the Himalaya.",
+  },
+  {
+    label: "Sahitya Akademi",
+    url: "https://sahitya-akademi.gov.in",
+    note: "India's national academy of letters — the general reference for the authors, languages and dates of the works in the reading room.",
+  },
+];
+
 /** Where the fighting arts were checked. */
 const REFERENCES: { label: string; url: string; note: string }[] = [
   {
@@ -251,6 +414,55 @@ export function SourcesSheet({
             </h4>
             <ul className="mt-2 space-y-2">
               {REFERENCES.map((item) => (
+                <li key={item.label} className="rounded-lg border px-3 py-2">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm font-semibold underline underline-offset-4 hover:text-primary"
+                  >
+                    {item.label}
+                  </a>
+                  <p className="mt-1 text-sm text-muted-foreground">{item.note}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Dance forms by state
+            </h3>
+            <ul className="mt-2 grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
+              {DANCES.map(([state, dance]) => (
+                <li
+                  key={state}
+                  className="flex items-baseline justify-between gap-2 rounded border px-2 py-1"
+                >
+                  <span className="text-muted-foreground">{state}</span>
+                  <span className="font-medium">{dance}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Reading — the works by state
+            </h3>
+            <ul className="mt-2 space-y-1 text-sm">
+              {WORKS.map(([state, list]) => (
+                <li key={state} className="rounded border px-2 py-1">
+                  <span className="font-medium">{state}</span>
+                  <span className="block text-muted-foreground">{list}</span>
+                </li>
+              ))}
+            </ul>
+            <h4 className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Where the dances and works were checked
+            </h4>
+            <ul className="mt-2 space-y-2">
+              {CULTURE_REFERENCES.map((item) => (
                 <li key={item.label} className="rounded-lg border px-3 py-2">
                   <a
                     href={item.url}
