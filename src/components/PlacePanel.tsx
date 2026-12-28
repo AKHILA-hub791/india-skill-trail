@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { CookingSection } from "@/components/cooking3d/CookingSection";
+import { FarmGame } from "@/components/farm3d/FarmGame";
 import { ThodaGame } from "@/components/archery3d/ThodaGame";
 import { GuideTip } from "@/components/GuideTip";
 import { LibraryGame } from "@/components/library3d/LibraryGame";
@@ -212,6 +213,7 @@ export function PlacePanel({
               pointsLabel={skillMeta(place, active).pointsLabel}
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
+              farmingGame={active === "farming"}
               readingGame={active === "reading"}
               languageLesson={active === "language"}
               fightingGame={active === "fighting" && place.skills.fighting.kind !== "sport"}
@@ -284,6 +286,7 @@ function LessonView({
   pointsLabel,
   phrasebook,
   cookingGame,
+  farmingGame,
   readingGame,
   languageLesson,
   fightingGame,
@@ -300,6 +303,8 @@ function LessonView({
   phrasebook: PhraseGroup[] | null;
   /** The cooking lesson is played as the 3D game (five dishes of the place) instead of the quiz. */
   cookingGame: boolean;
+  /** The farming lesson is grown in the 3D field instead of the quiz. */
+  farmingGame: boolean;
   /** The reading lesson is read in the 3D reading room instead of the quiz. */
   readingGame: boolean;
   /** The language lesson's phrases are spoken in that language, not in English. */
@@ -348,6 +353,8 @@ function LessonView({
 
       {cookingGame ? (
         <CookingSection placeId={placeId} onCorrect={onCorrect} onNext={onNextSkill} />
+      ) : farmingGame ? (
+        <FarmGame placeId={placeId} onCorrect={onCorrect} onNext={onNextSkill} />
       ) : readingGame ? (
         <LibraryGame placeId={placeId} onCorrect={onCorrect} />
       ) : thodaGame ? (
