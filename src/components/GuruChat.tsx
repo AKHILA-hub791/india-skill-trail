@@ -15,6 +15,7 @@ import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { blobToBase64 } from "@/lib/audio";
 import { NARRATION_LANGUAGE } from "@/lib/bulbul";
 import { askGuru } from "@/lib/guru";
+import { GURU_MODELS } from "@/lib/token-factory";
 import { transcribeSpeech } from "@/lib/saaras";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +43,7 @@ export function GuruChat({
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [model, setModel] = useState(GURU_MODELS[0]?.id ?? "sarvam-105b");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
@@ -67,7 +69,7 @@ export function GuruChat({
 
     try {
       const { reply } = await askGuru({
-        data: { messages: history.slice(-10), placeName, skillLabel },
+        data: { messages: history.slice(-10), placeName, skillLabel, model },
       });
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch (cause) {
@@ -195,6 +197,25 @@ export function GuruChat({
               void send(input);
             }}
           >
+            <div className="mb-2 flex items-center gap-2">
+              <label htmlFor="guru-model" className="text-xs text-muted-foreground">
+                Model
+              </label>
+              <select
+                id="guru-model"
+                value={model}
+                onChange={(event) => setModel(event.target.value)}
+                className="h-8 rounded-md border bg-background px-2 text-xs"
+              >
+                {GURU_MODELS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              <span className="text-[11px] text-muted-foreground">via Sarvam Token Factory</span>
+            </div>
+
             <div className="flex items-end gap-2">
               <Textarea
                 value={input}

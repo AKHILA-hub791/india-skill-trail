@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Sparkles,
   Check,
   ChefHat,
   Languages,
@@ -39,6 +40,7 @@ import { phrasebookFor, type PhraseGroup } from "@/data/phrasebooks";
 import { NARRATION_LANGUAGE, phrasebookLanguage } from "@/lib/bulbul";
 import type { Lesson, Place } from "@/data/places";
 import { SKILL_KEYS, type SkillKey } from "@/lib/progress";
+import { prismPick } from "@/lib/prism";
 import { GUIDE_TIPS } from "@/lib/guide-tips";
 import { readingLesson } from "@/lib/reading";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -321,6 +323,26 @@ function LessonView({
   const [wrong, setWrong] = useState<number[]>([]);
   const bulbul = useBulbul();
   const phraseLanguage = phrasebookLanguage(placeId);
+
+  // Sarvam Prism (Token Factory) picks the answer it is most sure of
+  const [prism, setPrism] = useState<{ index: number; probability: number } | null>(null);
+  const [prismBusy, setPrismBusy] = useState(false);
+  const [prismError, setPrismError] = useState<string | null>(null);
+
+  async function askPrism() {
+    setPrismBusy(true);
+    setPrismError(null);
+    try {
+      const pick = await prismPick({
+        data: { question: lesson.quiz.question, options: lesson.quiz.options },
+      });
+      setPrism({ index: pick.index, probability: pick.probability });
+    } catch (cause) {
+      setPrismError(cause instanceof Error ? cause.message : "Prism could not answer.");
+    } finally {
+      setPrismBusy(false);
+    }
+  }
   // On a language lesson the phrases are spoken by their own language's voice,
   // so the English narration only reads the title and the intro.
   const narration = languageLesson
@@ -485,6 +507,31 @@ function LessonView({
                   ? "Not quite — read the lesson again and have another go."
                   : ""}
             </p>
+
+            {!done && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={prismBusy}
+                  onClick={() => void askPrism()}
+                >
+                  <Sparkles className="size-4" />
+                  {prismBusy ? "Asking Prism…" : "Ask Prism"}
+                </Button>
+                {prism && (
+                  <p className="text-sm text-muted-foreground">
+                    Prism picks &ldquo;{lesson.quiz.options[prism.index]}&rdquo; —{" "}
+                    {Math.round(prism.probability * 100)}% confident.
+                  </p>
+                )}
+                {prismError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {prismError}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </>
       )}

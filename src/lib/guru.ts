@@ -29,6 +29,8 @@ const guruInput = z.object({
   messages: z.array(messageSchema).min(1).max(12),
   placeName: z.string().trim().max(80).optional(),
   skillLabel: z.string().trim().max(40).optional(),
+  /** A Token Factory model id; defaults to Sarvam 105B. */
+  model: z.string().trim().max(60).optional(),
 });
 
 type SarvamChatReply = {
@@ -54,12 +56,15 @@ export const askGuru = createServerFn({ method: "POST" })
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: GURU_MODEL,
+        model: data.model ?? GURU_MODEL,
         messages: [{ role: "system", content: system }, ...data.messages],
         temperature: 0.6,
         // sarvam-105b thinks before it writes by default, and that thinking comes out of
         // max_tokens — so a short budget can leave the answer empty. Turn thinking off.
-        reasoning_effort: "none",
+        // Only the Sarvam 105B models take reasoning_effort.
+        ...((data.model ?? GURU_MODEL).startsWith("sarvam-105b")
+          ? { reasoning_effort: "none" }
+          : {}),
         max_tokens: 1200,
       }),
     });

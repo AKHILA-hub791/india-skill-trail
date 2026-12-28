@@ -1,3 +1,4 @@
+import { DictatePanel } from "@/components/studio/DictatePanel";
 import { DocumentTranslate } from "@/components/studio/DocumentTranslate";
 import { ScanPage } from "@/components/studio/ScanPage";
 import { VideoDub } from "@/components/studio/VideoDub";
@@ -48,6 +49,7 @@ export function SarvamStudio({
               <TabsTrigger value="document">Translate a document</TabsTrigger>
               <TabsTrigger value="dub">Dub a video</TabsTrigger>
               <TabsTrigger value="voice">Your voice</TabsTrigger>
+              <TabsTrigger value="dictate">Dictate</TabsTrigger>
             </TabsList>
 
             <TabsContent value="scan" className="mt-6">
@@ -62,6 +64,9 @@ export function SarvamStudio({
             <TabsContent value="voice" className="mt-6">
               <VoiceClone />
             </TabsContent>
+            <TabsContent value="dictate" className="mt-6">
+              <DictatePanel />
+            </TabsContent>
           </Tabs>
 
           {!voiceAgentConfigured && (
@@ -72,6 +77,37 @@ export function SarvamStudio({
           )}
 
           <VoiceAgentWidget />
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <a
+              href="https://indus.sarvam.ai"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl border bg-card p-4 transition-colors hover:border-primary"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                Voice Agents (Samvaad)
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Build, test and deploy AI calling agents on your own phone numbers. The embed widget
+                above switches on once the four VITE_SARVAM_AGENT_* ids are set.
+              </p>
+            </a>
+            <a
+              href="https://www.sarvam.ai/indus-cowork"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl border bg-card p-4 transition-colors hover:border-primary"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                Indus Cowork
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Sarvam&apos;s AI teammates that plan a task, use your connected apps and hand back
+                finished work. Open it on Indus to try it with your own workspace.
+              </p>
+            </a>
+          </div>
         </div>
       </SheetContent>
     </Sheet>
