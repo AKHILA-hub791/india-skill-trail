@@ -46,7 +46,8 @@ const LABEL_HEIGHT = 0.42;
 function ingredientPosition(index: number): [number, number, number] {
   if (index < 3) return [-4.7 + index * 1.5, 0.05, 1.7];
   if (index < 6) return [1.7 + (index - 3) * 1.5, 0.05, 1.7];
-  return [0, 0.05, 3.2];
+  // More than six ingredients (Rogan Josh): spread them along the front of the counter
+  return [-2.2 + (index - 6) * 1.5, 0.05, 3.2];
 }
 
 function makeLabelSprite(text: string): THREE.Sprite {
@@ -1325,6 +1326,7 @@ export function CookingGame({
               onClick={() => handlersRef.current.onIngredient(ingredient.id)}
             >
               {ingredient.label}
+              <span className="ml-1 text-xs opacity-70">{ingredient.amount}</span>
             </Button>
           );
         })}

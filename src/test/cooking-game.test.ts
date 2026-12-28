@@ -48,7 +48,9 @@ describe("Rogan Josh cooking game", () => {
     for (const id of ["oil", "lamb", "spices"]) state = tap(state, ROGAN_JOSH, id);
     expect(state.stepIndex).toBe(2);
 
-    for (const id of ["chilli", "fennel", "ginger"]) state = tap(state, ROGAN_JOSH, id);
+    for (const id of ["chilli", "fennel", "ginger", "salt", "turmeric"]) {
+      state = tap(state, ROGAN_JOSH, id);
+    }
     expect(state.stepIndex).toBe(3);
 
     state = tap(state, ROGAN_JOSH, "yogurt");

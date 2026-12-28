@@ -12,6 +12,8 @@ export type IngredientLook = "oil" | "chunks" | "powder" | "bowl" | "spices";
 export type DishIngredient = {
   id: string;
   label: string;
+  /** How much of it goes in, as a recipe would say it: "2 tbsp", "1 tsp", "500 g". */
+  amount: string;
   /** Short name for the label over the item in the 3D scene. */
   short: string;
   look: IngredientLook;
@@ -78,26 +80,78 @@ function makeDish(placeId: string, index: number, seed: DishSeed): Dish {
   const [name, main, spice, extra] = seed;
 
   const ingredients: DishIngredient[] = [
-    { id: "oil", label: "Mustard oil", short: "Oil", look: "oil", color: 0xd9a21b },
+    {
+      id: "oil",
+      label: "Mustard oil",
+      amount: "2 tbsp",
+      short: "Oil",
+      look: "oil",
+      color: 0xd9a21b,
+    },
     {
       id: "spice",
       label: spice,
+      amount: "1 tsp",
       short: shortName(spice),
       look: "powder",
       color: spiceColor(spice),
     },
-    { id: "main", label: main, short: shortName(main), look: "chunks", color: mainColor(main) },
-    { id: "extra", label: extra, short: shortName(extra), look: "bowl", color: extraColor(extra) },
+    {
+      id: "salt",
+      label: "Salt",
+      amount: "1 tsp",
+      short: "Salt",
+      look: "powder",
+      color: 0xf2f0ea,
+    },
+    {
+      id: "turmeric",
+      label: "Turmeric powder",
+      amount: "½ tsp",
+      short: "Turmeric",
+      look: "powder",
+      color: 0xd9a441,
+    },
+    {
+      id: "main",
+      label: main,
+      amount: "500 g",
+      short: shortName(main),
+      look: "chunks",
+      color: mainColor(main),
+    },
+    {
+      id: "extra",
+      label: extra,
+      amount: "2 tbsp",
+      short: shortName(extra),
+      look: "bowl",
+      color: extraColor(extra),
+    },
   ];
 
   const steps: DishStep[] = [
     { id: "gas", title: "Turn the stove knob to light the gas", needs: [] },
-    { id: "oil", title: "Pour the mustard oil into the pan", needs: ["oil"] },
-    { id: "spice", title: `Add ${spice} and fry till fragrant`, needs: ["spice"] },
-    { id: "main", title: `Add ${main} and mix well`, needs: ["main"], stir: true },
+    { id: "oil", title: "Pour 2 tbsp mustard oil into the pan", needs: ["oil"] },
+    {
+      id: "spice",
+      title: `Add 1 tsp ${spice.toLowerCase()} and fry till fragrant`,
+      needs: ["spice"],
+    },
+    {
+      id: "salt",
+      title: "Add 1 tsp salt and ½ tsp turmeric powder",
+      needs: ["salt", "turmeric"],
+    },
+    {
+      id: "main",
+      title: `Add 500 g ${main.toLowerCase()} and mix well`,
+      needs: ["main"],
+      stir: true,
+    },
     {
       id: "finish",
-      title: `Add ${extra}, turn the flame down to low and simmer`,
+      title: `Add 2 tbsp ${extra.toLowerCase()}, turn the flame down to low and simmer`,
       needs: ["extra"],
       simmerSeconds: 6,
     },
@@ -116,12 +170,34 @@ const ROGAN_JOSH: Dish = {
   id: "kashmir-rogan-josh",
   name: "Rogan Josh",
   ingredients: [
-    { id: "oil", label: "Mustard oil", short: "Mustard oil", look: "oil", color: 0xd9a21b },
-    { id: "lamb", label: "Lamb pieces", short: "Lamb", look: "chunks", color: 0x8a3d2b },
-    { id: "spices", label: "Whole spices", short: "Whole spices", look: "spices", color: 0x6b4a2f },
+    {
+      id: "oil",
+      label: "Mustard oil",
+      amount: "4 tbsp",
+      short: "Mustard oil",
+      look: "oil",
+      color: 0xd9a21b,
+    },
+    {
+      id: "lamb",
+      label: "Lamb pieces",
+      amount: "750 g",
+      short: "Lamb",
+      look: "chunks",
+      color: 0x8a3d2b,
+    },
+    {
+      id: "spices",
+      label: "Whole spices",
+      amount: "1 tbsp",
+      short: "Whole spices",
+      look: "spices",
+      color: 0x6b4a2f,
+    },
     {
       id: "chilli",
       label: "Kashmiri chilli powder",
+      amount: "2 tsp",
       short: "Chilli powder",
       look: "powder",
       color: 0xc22a1a,
@@ -129,6 +205,7 @@ const ROGAN_JOSH: Dish = {
     {
       id: "fennel",
       label: "Fennel powder",
+      amount: "1 tsp",
       short: "Fennel powder",
       look: "powder",
       color: 0xa9b86a,
@@ -136,13 +213,31 @@ const ROGAN_JOSH: Dish = {
     {
       id: "ginger",
       label: "Dry ginger powder",
+      amount: "½ tsp",
       short: "Ginger powder",
       look: "powder",
       color: 0xc79a5b,
     },
     {
+      id: "salt",
+      label: "Salt",
+      amount: "1 tsp",
+      short: "Salt",
+      look: "powder",
+      color: 0xf2f0ea,
+    },
+    {
+      id: "turmeric",
+      label: "Turmeric powder",
+      amount: "½ tsp",
+      short: "Turmeric",
+      look: "powder",
+      color: 0xd9a441,
+    },
+    {
       id: "yogurt",
       label: "Whisked yogurt",
+      amount: "1 cup",
       short: "Whisked yogurt",
       look: "bowl",
       color: 0xfbf8f1,
@@ -157,8 +252,9 @@ const ROGAN_JOSH: Dish = {
     },
     {
       id: "powders",
-      title: "Stir in the Kashmiri chilli, fennel and dry ginger powders",
-      needs: ["chilli", "fennel", "ginger"],
+      title:
+        "Stir in 2 tsp Kashmiri chilli, 1 tsp fennel, ½ tsp dry ginger, ½ tsp turmeric and 1 tsp salt",
+      needs: ["chilli", "fennel", "ginger", "salt", "turmeric"],
     },
     {
       id: "yogurt",
