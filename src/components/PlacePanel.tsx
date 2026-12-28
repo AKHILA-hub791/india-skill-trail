@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
@@ -37,6 +38,7 @@ import { NARRATION_LANGUAGE, phrasebookLanguage } from "@/lib/bulbul";
 import type { Lesson, Place } from "@/data/places";
 import { SKILL_KEYS, type SkillKey } from "@/lib/progress";
 import { readingLesson } from "@/lib/reading";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 const SKILL_META: Record<SkillKey, { label: string; icon: LucideIcon; pointsLabel: string }> = {
@@ -84,6 +86,22 @@ export function PlacePanel({
   onClose,
 }: Props) {
   const [active, setActive] = useState<SkillKey>("cooking");
+  const isMobile = useIsMobile();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+
+  // Tell the traveller when there is more below the fold.
+  const checkMore = useCallback(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    setHasMore(el.scrollTop + el.clientHeight < el.scrollHeight - 32);
+  }, []);
+
+  useEffect(() => {
+    if (!place) return;
+    const timer = window.setTimeout(checkMore, 140);
+    return () => window.clearTimeout(timer);
+  }, [place, active, checkMore]);
 
   useEffect(() => {
     if (!place) return;
@@ -96,12 +114,32 @@ export function PlacePanel({
 
   return (
     <Sheet open={place !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
+      <SheetContent
+        ref={contentRef}
+        side={isMobile ? "bottom" : "right"}
+        onScroll={checkMore}
+        className={cn(
+          "gap-0 overflow-y-auto p-0",
+          isMobile ? "h-[92dvh] rounded-t-2xl" : "w-full sm:max-w-lg",
+        )}
+      >
         {place && (
           <>
-            <SheetHeader className="bg-panel-header px-6 pb-5 pt-8 text-left">
+            <SheetHeader className="bg-panel-header px-6 pb-5 pt-6 text-left">
+              {isMobile && (
+                <div className="mb-2 flex items-center justify-between">
+                  <Button variant="ghost" size="sm" onClick={onClose}>
+                    <ArrowLeft className="size-4" />
+                    Back to the map
+                  </Button>
+                  <span
+                    className="mx-auto h-1.5 w-10 rounded-full bg-foreground/20"
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                Level {level} · {learned.length}/5 skills
+                Level {level} · {learned.length}/{SKILL_KEYS.length} skills
               </p>
               <SheetTitle className="font-display text-4xl font-normal leading-tight">
                 {place.name}
@@ -179,6 +217,14 @@ export function PlacePanel({
               </div>
             )}
           </>
+        )}
+
+        {place && hasMore && (
+          <div className="pointer-events-none sticky bottom-0 z-10 flex justify-center bg-gradient-to-t from-background via-background/90 to-transparent pb-3 pt-8">
+            <span className="rounded-full border bg-card px-3 py-1 text-xs font-medium shadow-sm">
+              Scroll down for more
+            </span>
+          </div>
         )}
       </SheetContent>
     </Sheet>
