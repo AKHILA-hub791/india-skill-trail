@@ -19,6 +19,12 @@ describe("Farming — a crop for every state", () => {
     }
   });
 
+  it("gives cotton and apples their own kind of field", () => {
+    expect(cropFor("telangana").style).toBe("cotton");
+    expect(cropFor("himachal-pradesh").style).toBe("orchard");
+    expect(cropFor("punjab").style).toBeUndefined();
+  });
+
   it("falls back to rice for a place it does not know", () => {
     expect(cropFor("atlantis").name).toBe("Rice");
   });

@@ -298,6 +298,55 @@ function cottonPlant(scale = 1): THREE.Group {
   return plant;
 }
 
+/** An apple tree: a trunk, a leafy crown and red apples hanging in it. */
+function appleTree(scale = 1): THREE.Group {
+  const tree = new THREE.Group();
+  const barkMat = new THREE.MeshStandardMaterial({ color: 0x6b5a44, roughness: 0.95 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.9 });
+  const appleMat = new THREE.MeshStandardMaterial({ color: 0xc22a1a, roughness: 0.6 });
+
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 1.6, 8), barkMat);
+  trunk.position.y = 0.8;
+  trunk.castShadow = true;
+  tree.add(trunk);
+
+  for (let branch = 0; branch < 3; branch += 1) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.1, 6), barkMat);
+    arm.position.set(0, 1.4 + branch * 0.25, 0);
+    arm.rotation.z = (branch % 2 === 0 ? 1 : -1) * 0.6;
+    arm.rotation.y = branch * 1.1;
+    tree.add(arm);
+  }
+
+  const crown = new THREE.Group();
+  for (let blob = 0; blob < 7; blob += 1) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.5 - (blob % 3) * 0.08, 10, 8), leafMat);
+    const angle = (blob / 7) * Math.PI * 2;
+    leaf.position.set(
+      Math.cos(angle) * 0.55,
+      1.9 + Math.sin(blob * 1.7) * 0.5,
+      Math.sin(angle) * 0.55,
+    );
+    leaf.castShadow = true;
+    crown.add(leaf);
+  }
+  tree.add(crown);
+
+  for (let apple = 0; apple < 14; apple += 1) {
+    const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), appleMat);
+    const angle = (apple / 14) * Math.PI * 2;
+    fruit.position.set(
+      Math.cos(angle) * (0.5 + (apple % 3) * 0.12),
+      1.7 + ((apple * 7) % 9) * 0.11,
+      Math.sin(angle) * (0.5 + (apple % 2) * 0.15),
+    );
+    tree.add(fruit);
+  }
+
+  tree.scale.setScalar(scale);
+  return tree;
+}
+
 function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => void): FarmApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -306,15 +355,23 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const cotton = crop.style === "cotton";
+  const orchard = crop.style === "orchard";
 
   const scene = new THREE.Scene();
-  scene.background = cotton ? daySkyTexture() : skyTexture();
-  scene.fog = cotton ? new THREE.Fog(0xcfe6f5, 55, 110) : new THREE.Fog(0x6a7358, 22, 62);
+  scene.background = cotton || orchard ? daySkyTexture() : skyTexture();
+  scene.fog = cotton
+    ? new THREE.Fog(0xcfe6f5, 55, 110)
+    : orchard
+      ? new THREE.Fog(0xdfe6e8, 26, 60)
+      : new THREE.Fog(0x6a7358, 22, 62);
 
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
   if (cotton) {
     camera.position.set(0, 1.9, 8.4);
     camera.lookAt(0, 1.2, -6);
+  } else if (orchard) {
+    camera.position.set(0, 1.75, 7.6);
+    camera.lookAt(0, 1.5, -5);
   } else {
     camera.position.set(0, 7.4, 12);
     camera.lookAt(0, 0.6, -1.4);
@@ -397,6 +454,70 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
       crown.position.set(-70 + tree * 3.1, 2, -46);
       scene.add(crown);
     }
+  } else if (orchard) {
+    // ---- the apple orchard, as in the picture ----
+    const orchardGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.MeshStandardMaterial({ map: soilTexture(), roughness: 0.98 }),
+    );
+    orchardGround.rotation.x = -Math.PI / 2;
+    orchardGround.receiveShadow = true;
+    scene.add(orchardGround);
+
+    // Leafy undergrowth between the rows
+    const undergrowthMat = new THREE.MeshStandardMaterial({ color: 0x4f8a3d, roughness: 0.95 });
+    const undergrowthDark = new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.95 });
+    for (let leaf = 0; leaf < 260; leaf += 1) {
+      const blob = new THREE.Mesh(
+        new THREE.SphereGeometry(0.3 + (leaf % 4) * 0.09, 7, 5),
+        leaf % 3 === 0 ? undergrowthDark : undergrowthMat,
+      );
+      blob.scale.set(1.3, 0.55, 1.1);
+      blob.position.set(
+        -16 + (leaf % 20) * 1.7 + ((leaf % 5) - 2) * 0.2,
+        0.2,
+        -2 - Math.floor(leaf / 20) * 1.5,
+      );
+      scene.add(blob);
+    }
+
+    // Rows of apple trees
+    for (let row = 0; row < 4; row += 1) {
+      for (let col = 0; col < 8; col += 1) {
+        const tree = appleTree(0.9 + ((row * 5 + col * 3) % 4) * 0.08);
+        tree.position.set(-9.5 + col * 2.9 + (row % 2) * 0.7, 0, -3.4 - row * 2.6);
+        tree.rotation.y = row * 1.3 + col * 0.8;
+        scene.add(tree);
+      }
+    }
+
+    // The posts and the netting over the rows
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x9a9a92, roughness: 0.85 });
+    for (let row = 0; row < 4; row += 1) {
+      for (let post = 0; post < 5; post += 1) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 3.6, 6), postMat);
+        pole.position.set(-10 + post * 5.2, 1.8, -2.6 - row * 2.6);
+        scene.add(pole);
+      }
+      for (const height of [3.2, 3.5]) {
+        const wire = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.012, 0.012, 21, 4),
+          new THREE.MeshBasicMaterial({ color: 0xd8d8d0 }),
+        );
+        wire.rotation.z = Math.PI / 2;
+        wire.position.set(0.4, height, -2.6 - row * 2.6);
+        scene.add(wire);
+      }
+    }
+
+    // A grey day sky of the hills, the netting overhead
+    const net = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, 14),
+      new THREE.MeshBasicMaterial({ color: 0xe8ecec, transparent: true, opacity: 0.16 }),
+    );
+    net.rotation.x = -Math.PI / 2;
+    net.position.set(0, 3.7, -8);
+    scene.add(net);
   } else {
     // ---- the forest floor ----
     const ground = new THREE.Mesh(
@@ -614,8 +735,8 @@ function buildFarm(canvas: HTMLCanvasElement, crop: Crop, onFieldClick: () => vo
   const headMat = new THREE.MeshStandardMaterial({ color: crop.grain, roughness: 0.7 });
   for (let row = 0; row < 6; row += 1) {
     for (let col = 0; col < 11; col += 1) {
-      const plant = cotton ? cottonPlant(0.75) : new THREE.Group();
-      if (!cotton) {
+      const plant = cotton ? cottonPlant(0.75) : orchard ? appleTree(0.42) : new THREE.Group();
+      if (!cotton && !orchard) {
         const stalk = new THREE.Mesh(
           new THREE.CylinderGeometry(0.035, 0.045, crop.height, 6),
           stalkMat,

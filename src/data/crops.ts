@@ -1,8 +1,8 @@
 /** The crop a state is known for — what grows in its 3D field. */
 export type Crop = {
   name: string;
-  /** Set on crops that grow their own kind of field (cotton gets a cotton field). */
-  style?: "cotton";
+  /** Set on crops that grow their own kind of field (cotton field, apple orchard). */
+  style?: "cotton" | "orchard";
   /** Colour of the stalk when it is ripe. */
   colour: number;
   /** Colour of the grain / fruit head. */
@@ -16,7 +16,7 @@ const crop = (
   colour: number,
   grain: number,
   height: number,
-  style?: "cotton",
+  style?: "cotton" | "orchard",
 ): Crop => ({
   name,
   colour,
@@ -27,7 +27,7 @@ const crop = (
 
 export const CROPS: Record<string, Crop> = {
   kashmir: crop("Saffron", 0x6f9e5a, 0xa855f7, 0.5),
-  "himachal-pradesh": crop("Apples", 0x4f8a3d, 0xd0342c, 1.2),
+  "himachal-pradesh": crop("Apples", 0x4f8a3d, 0xd0342c, 1.2, "orchard"),
   punjab: crop("Wheat", 0xc9a227, 0xe8c547, 1.1),
   haryana: crop("Basmati rice", 0x6f9e5a, 0xe8d9a0, 1),
   uttarakhand: crop("Mandua millet", 0x7a9e4a, 0xd8c27a, 0.9),
