@@ -506,6 +506,68 @@ function buildScene(
   pot.add(contents);
   scene.add(pot);
 
+  // The plated dish: shown on the counter once the dish is ready
+  const plateGroup = new THREE.Group();
+  const plate = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.78, 0.56, 0.08, 36),
+    new THREE.MeshStandardMaterial({ color: 0xf6f2e8, roughness: 0.35 }),
+  );
+  plate.position.y = 0.04;
+  plate.receiveShadow = true;
+  plateGroup.add(plate);
+
+  const plateRim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.78, 0.035, 8, 40),
+    new THREE.MeshStandardMaterial({ color: 0xdfd8c8, roughness: 0.4 }),
+  );
+  plateRim.rotation.x = Math.PI / 2;
+  plateRim.position.y = 0.09;
+  plateGroup.add(plateRim);
+
+  const mainLook = dish.ingredients.find((item) => item.look === "chunks") ?? dish.ingredients[0];
+  const spiceLook = dish.ingredients.find((item) => item.look === "powder") ?? dish.ingredients[0];
+  const extraLook = dish.ingredients.find((item) => item.look === "bowl") ?? dish.ingredients[0];
+
+  const mound = new THREE.Mesh(
+    new THREE.SphereGeometry(0.46, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: mainLook?.color ?? 0xa33b1f, roughness: 0.55 }),
+  );
+  mound.scale.set(1, 0.62, 1);
+  mound.position.y = 0.08;
+  mound.castShadow = true;
+  plateGroup.add(mound);
+
+  // A second colour, the gravy or the masala, spooned over the mound
+  const gravy = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: spiceLook?.color ?? 0xc22a1a, roughness: 0.5 }),
+  );
+  gravy.scale.set(1, 0.5, 1);
+  gravy.position.set(0.06, 0.2, 0.04);
+  plateGroup.add(gravy);
+
+  // The finishing touch scattered over the top
+  const garnishMat = new THREE.MeshStandardMaterial({
+    color: extraLook?.color ?? 0x4f8a3a,
+    roughness: 0.6,
+  });
+  for (let speck = 0; speck < 26; speck += 1) {
+    const piece = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), garnishMat);
+    const angle = (speck / 26) * Math.PI * 2;
+    const radius = 0.12 + (speck % 4) * 0.09;
+    piece.position.set(
+      Math.cos(angle) * radius,
+      0.34 + (speck % 3) * 0.03,
+      Math.sin(angle) * radius,
+    );
+    plateGroup.add(piece);
+  }
+
+  plateGroup.position.set(2.7, 0.03, 3.4);
+  plateGroup.rotation.y = -0.3;
+  plateGroup.visible = false;
+  scene.add(plateGroup);
+
   // Blue gas flames round the base of the pot, lit when the knob is turned.
   const flameGroup = new THREE.Group();
   const flameMaterial = new THREE.MeshBasicMaterial({
@@ -750,6 +812,12 @@ function buildScene(
     const delta = Math.min(clock.getDelta(), 0.05);
     const time = clock.elapsedTime;
 
+    // The plated dish rises into view when the dish is ready
+    if (plateGroup.visible && plateGroup.scale.x < 1) {
+      const grown = plateGroup.scale.x + (1 - plateGroup.scale.x) * 0.14;
+      plateGroup.scale.setScalar(Math.min(1, grown));
+    }
+
     const gasOn = gasLevel !== "off";
     const lift = gasLevel === "high" ? 1 : gasLevel === "low" ? 0.45 : 0.001;
     for (let index = 0; index < flames.length; index += 1) {
@@ -918,8 +986,14 @@ function buildScene(
       }
       steamOn = true;
       contentsMaterial.color.set(0xa33b1f);
+      if (!plateGroup.visible) {
+        plateGroup.visible = true;
+        plateGroup.scale.setScalar(0.2);
+      }
     },
     reset() {
+      plateGroup.visible = false;
+      plateGroup.scale.setScalar(1);
       tweens.length = 0;
       addedCount = 0;
       contentsTarget = 0.05;
