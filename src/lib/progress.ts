@@ -1,4 +1,11 @@
-export const SKILL_KEYS = ["cooking", "language", "farming", "dance", "fighting"] as const;
+export const SKILL_KEYS = [
+  "cooking",
+  "language",
+  "farming",
+  "dance",
+  "fighting",
+  "reading",
+] as const;
 export type SkillKey = (typeof SKILL_KEYS)[number];
 
 /** Learned skills per place id. */

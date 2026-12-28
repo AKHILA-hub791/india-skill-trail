@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  BookOpen,
   Check,
   ChefHat,
   Languages,
@@ -13,6 +14,7 @@ import {
 
 import { CookingSection } from "@/components/cooking3d/CookingSection";
 import { ThodaGame } from "@/components/archery3d/ThodaGame";
+import { LibraryGame } from "@/components/library3d/LibraryGame";
 import { FightGame } from "@/components/fighting3d/FightGame";
 import { Button } from "@/components/ui/button";
 import { SayItButton } from "@/components/SayItButton";
@@ -34,6 +36,7 @@ import { phrasebookFor, type PhraseGroup } from "@/data/phrasebooks";
 import { NARRATION_LANGUAGE, phrasebookLanguage } from "@/lib/bulbul";
 import type { Lesson, Place } from "@/data/places";
 import { SKILL_KEYS, type SkillKey } from "@/lib/progress";
+import { readingLesson } from "@/lib/reading";
 import { cn } from "@/lib/utils";
 
 const SKILL_META: Record<SkillKey, { label: string; icon: LucideIcon; pointsLabel: string }> = {
@@ -42,13 +45,21 @@ const SKILL_META: Record<SkillKey, { label: string; icon: LucideIcon; pointsLabe
   farming: { label: "Farming", icon: Sprout, pointsLabel: "How it's grown" },
   dance: { label: "Dance", icon: Music, pointsLabel: "Try the moves" },
   fighting: { label: "Fighting", icon: Swords, pointsLabel: "First training steps" },
+  reading: { label: "Reading", icon: BookOpen, pointsLabel: "Legendary works" },
 };
 
 const SPORT_META = { label: "Sport", icon: Trophy, pointsLabel: "How it's played" };
 
 /** The fifth skill is shown as "Sport" where the place has a traditional sport instead of a fighting art. */
 function skillMeta(place: Place, key: SkillKey) {
+  if (key === "reading") return SKILL_META.reading;
   return place.skills[key].kind === "sport" ? SPORT_META : SKILL_META[key];
+}
+
+/** The lesson for a skill: reading comes from the books data, the rest from the place. */
+function lessonFor(place: Place, key: SkillKey): Lesson {
+  if (key === "reading") return readingLesson(place.id) ?? place.skills.cooking;
+  return place.skills[key];
 }
 
 type Props = {
@@ -100,7 +111,7 @@ export function PlacePanel({
               </SheetDescription>
             </SheetHeader>
 
-            <div role="tablist" aria-label="Skills" className="grid grid-cols-5 border-y bg-card">
+            <div role="tablist" aria-label="Skills" className="grid grid-cols-6 border-y bg-card">
               {SKILL_KEYS.map((key) => {
                 const meta = skillMeta(place, key);
                 const Icon = meta.icon;
@@ -135,12 +146,13 @@ export function PlacePanel({
             <LessonView
               key={`${place.id}-${active}`}
               placeId={place.id}
-              lesson={place.skills[active]}
+              lesson={lessonFor(place, active)}
               pointsLabel={skillMeta(place, active).pointsLabel}
               phrasebook={active === "language" ? phrasebookFor(place.id) : null}
               cookingGame={active === "cooking"}
-              fightingGame={active === "fighting" && place.skills[active].kind !== "sport"}
-              thodaGame={active === "fighting" && place.skills[active].title === "Thoda"}
+              readingGame={active === "reading"}
+              fightingGame={active === "fighting" && place.skills.fighting.kind !== "sport"}
+              thodaGame={active === "fighting" && place.skills.fighting.title === "Thoda"}
               done={learned.includes(active)}
               onCorrect={() => onLearn(active)}
             />
@@ -199,6 +211,7 @@ function LessonView({
   pointsLabel,
   phrasebook,
   cookingGame,
+  readingGame,
   fightingGame,
   thodaGame,
   done,
@@ -210,6 +223,8 @@ function LessonView({
   phrasebook: PhraseGroup[] | null;
   /** The cooking lesson is played as the 3D game (five dishes of the place) instead of the quiz. */
   cookingGame: boolean;
+  /** The reading lesson is read in the 3D reading room instead of the quiz. */
+  readingGame: boolean;
   /** The fighting lesson is played as the 3D fight instead of the quiz. */
   fightingGame: boolean;
   /** Thoda (archery) is played as the 3D archery contest instead of the quiz. */
@@ -246,6 +261,8 @@ function LessonView({
 
       {cookingGame ? (
         <CookingSection placeId={placeId} onCorrect={onCorrect} />
+      ) : readingGame ? (
+        <LibraryGame placeId={placeId} onCorrect={onCorrect} />
       ) : thodaGame ? (
         <ThodaGame onCorrect={onCorrect} />
       ) : fightingGame ? (

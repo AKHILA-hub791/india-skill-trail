@@ -16,7 +16,8 @@ export type Place = {
   /** State name as written in the map data. */
   state: string;
   tagline: string;
-  skills: Record<SkillKey, Lesson>;
+  /** Every skill except reading, whose lesson is built from src/data/books.ts. */
+  skills: Record<Exclude<SkillKey, "reading">, Lesson>;
 };
 
 const ALL_PLACES: Place[] = [

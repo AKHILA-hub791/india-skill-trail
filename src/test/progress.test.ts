@@ -30,13 +30,13 @@ describe("playing places in any order", () => {
     expect(completedPlaces(progress, ids)).toBe(1);
   });
 
-  it("marks a place as started until all five skills are learned", () => {
+  it("marks a place as started until every skill is learned", () => {
     let progress: Progress = {};
-    for (const key of SKILL_KEYS.slice(0, 4)) progress = markLearned(progress, "b", key);
+    for (const key of SKILL_KEYS.slice(0, -1)) progress = markLearned(progress, "b", key);
     expect(placeStatus(progress, "b")).toBe("started");
     expect(completedPlaces(progress, ids)).toBe(0);
 
-    progress = markLearned(progress, "b", "fighting");
+    progress = markLearned(progress, "b", SKILL_KEYS[SKILL_KEYS.length - 1] ?? "reading");
     expect(placeStatus(progress, "b")).toBe("done");
   });
 

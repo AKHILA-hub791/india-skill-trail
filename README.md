@@ -94,3 +94,14 @@ hits out of five arrows win the round.
 
 - Rules: `src/lib/thoda-game.ts` (tested in `src/test/thoda-game.test.ts`)
 - The range and the panel: `src/components/archery3d/ThodaGame.tsx`
+
+## Reading — the 3D reading room
+
+Reading is the sixth skill on every place. The legendary works of a state (three per state,
+in `src/data/books.ts`) open in a 3D reading room — brick wall, tall windows, bookshelves,
+plants, and a table with an open book. Click the book, read through the works one page each,
+and the reading skill is learned.
+
+- Works: `src/data/books.ts` · reading lesson: `src/lib/reading.ts` (tested in
+  `src/test/reading.test.ts`)
+- The room: `src/components/library3d/LibraryGame.tsx`
