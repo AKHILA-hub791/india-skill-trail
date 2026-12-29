@@ -6,6 +6,7 @@ import { GuruChat } from "@/components/GuruChat";
 import { IndiaMap, type PinStatus } from "@/components/IndiaMap";
 import { PlacePanel } from "@/components/PlacePanel";
 import { SarvamStudio } from "@/components/SarvamStudio";
+import { PassportButton, PassportSheet } from "@/components/PassportSheet";
 import { SourcesButton, SourcesSheet } from "@/components/SourcesSheet";
 import { TOUR_KEY, TourGuide } from "@/components/TourGuide";
 import { VoiceAgentWidget } from "@/components/VoiceAgentWidget";
@@ -46,6 +47,7 @@ function Index() {
   const [selected, setSelected] = useState<number | null>(null);
   const [studioOpen, setStudioOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [passportOpen, setPassportOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
 
   // The welcome card shows at the start of every visit, and the Tour button brings it back.
@@ -94,6 +96,7 @@ function Index() {
             <Compass className="size-4" />
             Tour
           </Button>
+          <PassportButton onOpen={() => setPassportOpen(true)} earned={doneCount} />
           <SourcesButton onOpen={() => setSourcesOpen(true)} />
           <Button variant="outline" size="sm" onClick={() => setStudioOpen(true)}>
             Studio
@@ -177,6 +180,7 @@ function Index() {
       <GuruChat placeName={selectedPlace?.name} />
       <SarvamStudio open={studioOpen} onOpenChange={setStudioOpen} />
       <SourcesSheet open={sourcesOpen} onOpenChange={setSourcesOpen} />
+      <PassportSheet open={passportOpen} onOpenChange={setPassportOpen} progress={progress} />
       <VoiceAgentWidget />
     </div>
   );
