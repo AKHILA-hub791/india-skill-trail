@@ -273,11 +273,20 @@ function buildStreet(
   }
 
   if (look.stall) {
+    // The main stall, and a few more down the street
+    const stalls: [number, number, number][] = [
+      [side * -4.6, -7.6, 0.35],
+      [side * -8.8, -5.2, 0.9],
+      [side * 8.6, -5.8, -0.8],
+      [side * -2.6, -3.2, 0.15],
+    ];
     loadStreetModel("market-stall", (gltf) => {
-      const stall = gltf.scene;
-      stall.position.set(side * -4.6, 0, -7.6);
-      stall.rotation.y = 0.35;
-      scene.add(stall);
+      for (const [x, z, turn] of stalls) {
+        const stall = gltf.scene.clone(true);
+        stall.position.set(x, 0, z);
+        stall.rotation.y = turn;
+        scene.add(stall);
+      }
     });
   }
 
@@ -395,7 +404,16 @@ function buildStreet(
       [6.2, -1.6, -2.2],
       [-2.2, -6.4, 0.2],
     ];
-    crowd.forEach(([x, z, turn], index) => {
+    // A vendor behind each of the extra stalls
+    const vendors: [number, number, number][] = [
+      [side * -8.4, -5.9, 0.6],
+      [side * 8.2, -6.5, -0.9],
+      [side * -2.4, -3.9, 0.1],
+    ];
+
+    const people = [...crowd, ...vendors];
+
+    people.forEach(([x, z, turn], index) => {
       const person = skeletonClone(gltf.scene) as THREE.Object3D;
       person.position.set(x, 0, z);
       person.rotation.y = turn;
