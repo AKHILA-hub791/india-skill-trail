@@ -4,11 +4,8 @@ import * as THREE from "three";
 
 import { Button } from "@/components/ui/button";
 import { useBulbul } from "@/components/ListenButton";
-import {
-  animateFighter,
-  makeFighterModel,
-  type FighterModel,
-} from "@/components/fighting3d/fighter-model";
+import { loadStreetGround, loadStreetModel, loadStreetSky } from "@/lib/three-assets";
+import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { SpeechLanguageCode } from "@/lib/bulbul";
 
 /**
@@ -171,7 +168,7 @@ export function LanguageStreet({
   );
 }
 
-/** The 3D street: shop front, awning, crates of produce, the shopkeeper and you. */
+/** The 3D street, built from the CC0 models in src/assets/street. */
 function buildStreet(canvas: HTMLCanvasElement): {
   react: (good: boolean) => void;
   dispose: () => void;
@@ -179,129 +176,174 @@ function buildStreet(canvas: HTMLCanvasElement): {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xbfe3f2);
-  scene.fog = new THREE.Fog(0xcfe6f2, 26, 70);
+  scene.fog = new THREE.Fog(0xcfe6f2, 40, 120);
 
-  const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 200);
-  camera.position.set(0, 3.4, 8.6);
-  camera.lookAt(0, 1.5, -2);
+  const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400);
+  camera.position.set(0, 3.2, 8.4);
+  camera.lookAt(0, 1.4, -4);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7a55, 0.9));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
-  sun.position.set(-6, 12, 6);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7a55, 0.7));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.4);
+  sun.position.set(-8, 14, 8);
   sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -18;
+  sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 18;
+  sun.shadow.camera.bottom = -18;
+  sun.shadow.camera.far = 60;
   scene.add(sun);
 
-  // The road and the footpath
-  const road = new THREE.Mesh(
-    new THREE.PlaneGeometry(60, 14),
-    new THREE.MeshStandardMaterial({ color: 0x9a9c9f, roughness: 0.95 }),
-  );
-  road.rotation.x = -Math.PI / 2;
-  road.position.set(0, 0, 2);
-  road.receiveShadow = true;
-  scene.add(road);
+  // The sunny sky lights the street and shows behind it
+  loadStreetSky((sky) => {
+    scene.environment = sky;
+    scene.background = sky;
+    scene.backgroundIntensity = 0.9;
+  });
 
-  const footpath = new THREE.Mesh(
-    new THREE.BoxGeometry(60, 0.3, 12),
-    new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.95 }),
-  );
-  footpath.position.set(0, 0.15, -6);
-  footpath.receiveShadow = true;
-  scene.add(footpath);
+  // Grass on the verges, the road tiles across the middle
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), loadStreetGround("grass", 20));
+  grass.rotation.x = -Math.PI / 2;
+  grass.receiveShadow = true;
+  scene.add(grass);
 
-  // The shop: wall, shutter, awning, counter and crates of produce
-  const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(14, 7, 0.6),
-    new THREE.MeshStandardMaterial({ color: 0xe8d6b8, roughness: 0.9 }),
-  );
-  wall.position.set(0, 3.5, -9.4);
-  wall.receiveShadow = true;
-  scene.add(wall);
-
-  const shutter = new THREE.Mesh(
-    new THREE.BoxGeometry(8, 4, 0.2),
-    new THREE.MeshStandardMaterial({ color: 0x2f5d3a, roughness: 0.8 }),
-  );
-  shutter.position.set(0, 2.4, -9.05);
-  scene.add(shutter);
-
-  const awning = new THREE.Mesh(
-    new THREE.BoxGeometry(9.4, 0.25, 3.4),
-    new THREE.MeshStandardMaterial({ color: 0xd9542f, roughness: 0.85 }),
-  );
-  awning.position.set(0, 4.6, -7.6);
-  awning.rotation.x = -0.12;
-  awning.castShadow = true;
-  scene.add(awning);
-
-  const counter = new THREE.Mesh(
-    new THREE.BoxGeometry(8, 1.1, 1.4),
-    new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.9 }),
-  );
-  counter.position.set(0, 0.55, -8.2);
-  counter.castShadow = true;
-  scene.add(counter);
-
-  const produceColours = [0xd9822b, 0xc0392b, 0x6f9e4a, 0xe0b93a, 0x7a4fb5];
-  for (let crate = 0; crate < 5; crate += 1) {
-    const box = new THREE.Mesh(
-      new THREE.BoxGeometry(1.2, 0.5, 0.9),
-      new THREE.MeshStandardMaterial({ color: 0xb98a54, roughness: 0.9 }),
-    );
-    box.position.set(-3.2 + crate * 1.6, 1.35, -8.1);
-    scene.add(box);
-    for (let item = 0; item < 5; item += 1) {
-      const fruit = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 10, 8),
-        new THREE.MeshStandardMaterial({
-          color: produceColours[(crate + item) % produceColours.length] ?? 0xd9822b,
-          roughness: 0.7,
-        }),
-      );
-      fruit.position.set(
-        -3.5 + crate * 1.6 + (item % 3) * 0.28,
-        1.68,
-        -8.25 + Math.floor(item / 3) * 0.3,
-      );
-      scene.add(fruit);
+  loadStreetModel("road-tile", (gltf) => {
+    for (let tile = -2; tile <= 2; tile += 1) {
+      const road = gltf.scene.clone(true);
+      road.position.set(tile * 6, 0, 1);
+      scene.add(road);
     }
+  });
+
+  loadStreetModel("pavement-tile", (gltf) => {
+    for (let tile = -3; tile <= 3; tile += 1) {
+      const kerb = gltf.scene.clone(true);
+      kerb.position.set(tile * 3, 0, -2.6);
+      scene.add(kerb);
+    }
+  });
+
+  // The shop and the stall
+  loadStreetModel("shopfront", (gltf) => {
+    const shop = gltf.scene;
+    shop.position.set(0, 0, -11.5);
+    shop.rotation.y = Math.PI;
+    shop.scale.setScalar(1.15);
+    scene.add(shop);
+  });
+
+  loadStreetModel("market-stall", (gltf) => {
+    const stall = gltf.scene;
+    stall.position.set(-4.6, 0, -7.6);
+    stall.rotation.y = 0.35;
+    scene.add(stall);
+  });
+
+  // A parked rickshaw and a scooter
+  loadStreetModel("auto-rickshaw", (gltf) => {
+    const rickshaw = gltf.scene;
+    rickshaw.position.set(-5.4, 0, 1.4);
+    rickshaw.rotation.y = 0.5;
+    scene.add(rickshaw);
+  });
+
+  loadStreetModel("scooter", (gltf) => {
+    const scooter = gltf.scene;
+    scooter.position.set(5.4, 0, 0.4);
+    scooter.rotation.y = -0.7;
+    scene.add(scooter);
+  });
+
+  loadStreetModel("bench", (gltf) => {
+    const seat = gltf.scene;
+    seat.position.set(4.2, 0, -3.4);
+    seat.rotation.y = -0.3;
+    scene.add(seat);
+  });
+
+  // Lamps, trees and bushes along the kerb
+  loadStreetModel("street-lamp", (gltf) => {
+    for (const x of [-7.4, 7.4]) {
+      const lamp = gltf.scene.clone(true);
+      lamp.position.set(x, 0, -2.2);
+      scene.add(lamp);
+    }
+  });
+
+  loadStreetModel("tree", (gltf) => {
+    for (const [x, z, scale] of [
+      [-9.5, -4.5, 1.1],
+      [9.5, -4.5, 1.1],
+      [-10.5, -9, 1.3],
+      [10.5, -9, 1.3],
+      [3.4, -9.4, 1],
+    ] as [number, number, number][]) {
+      const planting = gltf.scene.clone(true);
+      planting.position.set(x, 0, z);
+      planting.scale.setScalar(scale);
+      planting.rotation.y = x * 0.7;
+      scene.add(planting);
+    }
+  });
+
+  loadStreetModel("bush", (gltf) => {
+    for (const [x, z] of [
+      [-6.4, -5.2],
+      [6.4, -5.2],
+      [-2.4, -5.6],
+      [2.6, -5.6],
+      [-8.6, 0.4],
+      [8.6, -1.2],
+    ] as [number, number][]) {
+      const shrub = gltf.scene.clone(true);
+      shrub.position.set(x, 0, z);
+      shrub.rotation.y = x;
+      scene.add(shrub);
+    }
+  });
+
+  // The two characters, with their animation clips
+  const mixers: THREE.AnimationMixer[] = [];
+  let keeperWave: THREE.AnimationAction | null = null;
+  let keeperIdle: THREE.AnimationAction | null = null;
+  let playerIdle: THREE.AnimationAction | null = null;
+  let playerWave: THREE.AnimationAction | null = null;
+  let keeperModel: THREE.Object3D | null = null;
+  let playerModel: THREE.Object3D | null = null;
+
+  function play(gltf: GLTF, clip: string): THREE.AnimationAction | null {
+    const found = gltf.animations.find((animation) => animation.name === clip);
+    if (!found) return null;
+    const mixer = new THREE.AnimationMixer(gltf.scene);
+    mixers.push(mixer);
+    return mixer.clipAction(found);
   }
 
-  // A tree on either side
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.95 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: 0.9 });
-  for (const x of [-9, 9]) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 4.4, 8), trunkMat);
-    trunk.position.set(x, 2.2, -4.4);
-    trunk.castShadow = true;
-    scene.add(trunk);
-    for (let blob = 0; blob < 3; blob += 1) {
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(1.9 - blob * 0.35, 12, 10), leafMat);
-      crown.position.set(x + (blob - 1) * 0.7, 4.6 + blob * 0.7, -4.4);
-      crown.castShadow = true;
-      scene.add(crown);
-    }
-  }
+  loadStreetModel("shopkeeper", (gltf) => {
+    keeperModel = gltf.scene;
+    keeperModel.position.set(0, 0, -8.2);
+    scene.add(keeperModel);
+    keeperIdle = play(gltf, "Idle");
+    keeperWave = play(gltf, "Wave");
+    keeperIdle?.play();
+  });
 
-  // The shopkeeper behind the counter and you in front of it
-  const keeper: FighterModel = makeFighterModel(0xe07a2c);
-  keeper.root.position.set(0, 0.1, -8.9);
-  keeper.root.rotation.y = -Math.PI / 2;
-  keeper.root.scale.setScalar(1.15);
-  scene.add(keeper.root);
-
-  const you: FighterModel = makeFighterModel(0x2f6b3a);
-  you.root.position.set(0, 0.3, -5.2);
-  you.root.rotation.y = -Math.PI / 2;
-  scene.add(you.root);
+  loadStreetModel("player", (gltf) => {
+    playerModel = gltf.scene;
+    playerModel.position.set(0, 0, -4.6);
+    playerModel.rotation.y = Math.PI;
+    scene.add(playerModel);
+    playerIdle = play(gltf, "Idle");
+    playerWave = play(gltf, "Interact") ?? play(gltf, "Wave");
+    playerIdle?.play();
+  });
 
   const clock = new THREE.Clock();
   let frame = 0;
-  let nodUntil = 0;
-  let shakeUntil = 0;
 
   function resize() {
     const parent = canvas.parentElement;
@@ -318,38 +360,41 @@ function buildStreet(canvas: HTMLCanvasElement): {
 
   function render() {
     frame = requestAnimationFrame(render);
-    clock.getDelta();
+    const delta = Math.min(clock.getDelta(), 0.05);
     const time = clock.elapsedTime;
 
-    animateFighter(keeper, {
-      action: time < nodUntil ? "block" : "idle",
-      actionLeft: 0,
-      actionTime: time,
-      walkPhase: time * 1.6,
-      time,
-    });
-    animateFighter(you, {
-      action: time < shakeUntil ? "hit" : "idle",
-      actionLeft: 0,
-      actionTime: time,
-      walkPhase: time * 1.6,
-      time,
-    });
+    for (const mixer of mixers) mixer.update(delta);
 
-    keeper.root.position.y = 0.1 + Math.sin(time * 1.6) * 0.01;
+    // A small nod from the shopkeeper while he greets you
+    if (keeperModel) {
+      keeperModel.position.y = Math.sin(time * 1.6) * 0.02;
+    }
+
     renderer.render(scene, camera);
   }
   render();
 
   return {
     react(good) {
-      const now = clock.elapsedTime;
-      if (good) nodUntil = now + 0.9;
-      else shakeUntil = now + 0.7;
+      if (good) {
+        keeperIdle?.fadeOut(0.2);
+        keeperWave?.reset().fadeIn(0.2).play();
+        window.setTimeout(() => {
+          keeperWave?.fadeOut(0.3);
+          keeperIdle?.reset().fadeIn(0.3).play();
+        }, 1200);
+      } else {
+        playerWave?.reset().fadeIn(0.15).play();
+        window.setTimeout(() => {
+          playerWave?.fadeOut(0.2);
+          playerIdle?.reset().fadeIn(0.2).play();
+        }, 600);
+      }
     },
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      for (const mixer of mixers) mixer.stopAllAction();
       scene.traverse((object) => {
         const mesh = object as THREE.Mesh;
         mesh.geometry?.dispose?.();
