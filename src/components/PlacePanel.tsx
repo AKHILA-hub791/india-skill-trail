@@ -18,7 +18,7 @@ import { CookingSection } from "@/components/cooking3d/CookingSection";
 import { FarmGame } from "@/components/farm3d/FarmGame";
 import { ThodaGame } from "@/components/archery3d/ThodaGame";
 import { GuideTip } from "@/components/GuideTip";
-import { LanguageStreet } from "@/components/language3d/LanguageStreet";
+import { LanguageSection } from "@/components/language3d/LanguageSection";
 import { LibraryGame } from "@/components/library3d/LibraryGame";
 import { FightGame } from "@/components/fighting3d/FightGame";
 import { Button } from "@/components/ui/button";
@@ -401,13 +401,7 @@ function LessonView({
       ) : (
         <>
           {languageLesson && streetPhrases.length >= 3 ? (
-            <LanguageStreet
-              placeId={placeId}
-              placeName={placeName}
-              phrases={streetPhrases}
-              languageCode={phraseLanguage}
-              onCorrect={onCorrect}
-            />
+            <LanguageSection placeId={placeId} onCorrect={onCorrect} />
           ) : null}
 
           {phrasebook ? (
