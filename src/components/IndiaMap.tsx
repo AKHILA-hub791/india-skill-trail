@@ -6,6 +6,7 @@ import { Minus, Plus, Maximize } from "lucide-react";
 
 import mapData from "@/data/india-map.json";
 import { PLACES } from "@/data/places";
+import { stampFor } from "@/data/stamps";
 import type { PlaceStatus } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -124,13 +125,16 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
             if (!point) return null;
             const isCurrent = index === currentIndex && status !== "done";
             const labelLeft = pins[place.id]?.label === "left";
+            const stamp = stampFor(place.id);
             return (
               <g
                 key={place.id}
                 transform={`translate(${point.x} ${point.y})`}
                 role="button"
                 tabIndex={0}
-                aria-label={`Level ${index + 1}: ${place.name}${status === "done" ? " (complete)" : ""}`}
+                aria-label={`Level ${index + 1}: ${place.name}${stamp ? `, ${stamp.monument}` : ""}${
+                  status === "done" ? " (complete)" : ""
+                }`}
                 className="group cursor-pointer outline-hidden"
                 onClick={() => onSelect(index)}
                 onKeyDown={(event) => {
@@ -177,6 +181,33 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                 >
                   {place.name}
                 </text>
+                {stamp && (
+                  <g
+                    transform={`translate(${labelLeft ? -19 - stamp.monument.length * 5.4 : 19} 11)`}
+                    className="pointer-events-none"
+                  >
+                    <path
+                      d="M0 8.5h11M1.4 8.5V4.4h8.2v4.1M5.5 0 9.6 4.4H1.4z"
+                      className={cn(
+                        "fill-none",
+                        status === "done" ? "stroke-success" : "stroke-muted-foreground",
+                      )}
+                      strokeWidth={1}
+                      strokeLinejoin="round"
+                    />
+                    <text
+                      x={labelLeft ? -14 : 14}
+                      y={8.5}
+                      textAnchor={labelLeft ? "end" : "start"}
+                      className={cn(
+                        "map-label text-[10px]",
+                        status === "done" ? "fill-success" : "fill-muted-foreground",
+                      )}
+                    >
+                      {stamp.monument}
+                    </text>
+                  </g>
+                )}
               </g>
             );
           })}
