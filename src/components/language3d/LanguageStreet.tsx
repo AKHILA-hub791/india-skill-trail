@@ -172,6 +172,48 @@ export function LanguageStreet({
   );
 }
 
+type GoodsKind = "vegetables" | "fruits" | "flowers" | "food";
+
+/** A crate of the stall's goods, in the colours of that kind of thing. */
+function addGoods(scene: THREE.Scene, x: number, z: number, kind: GoodsKind, turn: number): void {
+  const colours: Record<GoodsKind, number[]> = {
+    vegetables: [0x3f8a3a, 0xd9822b, 0xc0392b, 0x6f9e4a, 0xe0b93a],
+    fruits: [0xe0b93a, 0xd9822b, 0xc0392b, 0x8a4fb5, 0x9acd32],
+    flowers: [0xe05a9a, 0xf2e6a0, 0xd94f4f, 0xffffff, 0xb56fd9],
+    food: [0xb5651d, 0xd9a441, 0x8a5a34, 0xc0392b, 0xe0a12a],
+  };
+
+  const crate = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 0.3, 0.8),
+    new THREE.MeshStandardMaterial({ color: 0xb98a54, roughness: 0.9 }),
+  );
+  crate.position.set(x, 1.02, z + 0.75);
+  crate.rotation.y = turn;
+  crate.castShadow = true;
+  scene.add(crate);
+
+  const palette = colours[kind];
+  for (let item = 0; item < 9; item += 1) {
+    const colour = palette[item % palette.length] ?? 0xd9822b;
+    const isFlower = kind === "flowers";
+    const piece = new THREE.Mesh(
+      isFlower
+        ? new THREE.SphereGeometry(0.1, 8, 6)
+        : kind === "food"
+          ? new THREE.BoxGeometry(0.2, 0.12, 0.2)
+          : new THREE.SphereGeometry(0.13, 10, 8),
+      new THREE.MeshStandardMaterial({ color: colour, roughness: 0.7 }),
+    );
+    piece.position.set(
+      x + ((item % 3) - 1) * 0.42,
+      1.24 + (isFlower ? 0.05 : 0),
+      z + 0.75 + (Math.floor(item / 3) - 1) * 0.26,
+    );
+    piece.castShadow = true;
+    scene.add(piece);
+  }
+}
+
 /** The 3D street, built from the CC0 models in src/assets/street. */
 function buildStreet(
   canvas: HTMLCanvasElement,
@@ -273,19 +315,20 @@ function buildStreet(
   }
 
   if (look.stall) {
-    // The main stall, and a few more down the street
-    const stalls: [number, number, number][] = [
-      [side * -4.6, -7.6, 0.35],
-      [side * -8.8, -5.2, 0.9],
-      [side * 8.6, -5.8, -0.8],
-      [side * -2.6, -3.2, 0.15],
+    // The main stall, and a few more down the street — vegetables, fruit, flowers and hot food
+    const stalls: { x: number; z: number; turn: number; goods: GoodsKind }[] = [
+      { x: side * -4.6, z: -7.6, turn: 0.35, goods: "vegetables" },
+      { x: side * -8.8, z: -5.2, turn: 0.9, goods: "fruits" },
+      { x: side * 8.6, z: -5.8, turn: -0.8, goods: "flowers" },
+      { x: side * -2.6, z: -3.2, turn: 0.15, goods: "food" },
     ];
     loadStreetModel("market-stall", (gltf) => {
-      for (const [x, z, turn] of stalls) {
-        const stall = gltf.scene.clone(true);
-        stall.position.set(x, 0, z);
-        stall.rotation.y = turn;
-        scene.add(stall);
+      for (const stall of stalls) {
+        const model = gltf.scene.clone(true);
+        model.position.set(stall.x, 0, stall.z);
+        model.rotation.y = stall.turn;
+        scene.add(model);
+        addGoods(scene, stall.x, stall.z, stall.goods, stall.turn);
       }
     });
   }
@@ -360,6 +403,7 @@ function buildStreet(
   let playerWave: THREE.AnimationAction | null = null;
   let keeperModel: THREE.Object3D | null = null;
   let playerModel: THREE.Object3D | null = null;
+  let playerMarker: THREE.Mesh | null = null;
   const walkers: {
     person: THREE.Object3D;
     from: number;
@@ -393,6 +437,33 @@ function buildStreet(
     playerIdle = play(gltf, "Idle");
     playerWave = play(gltf, "Interact") ?? play(gltf, "Wave");
     playerIdle?.play();
+
+    // A marker over your head and a ring at your feet, so you can find yourself
+    const marker = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.42, 4),
+      new THREE.MeshStandardMaterial({
+        color: 0xffd23f,
+        emissive: 0xffb703,
+        emissiveIntensity: 0.6,
+        roughness: 0.4,
+      }),
+    );
+    marker.rotation.x = Math.PI;
+    marker.position.set(0, 2.35, 0);
+    playerModel.add(marker);
+    playerMarker = marker;
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.5, 0.05, 8, 28),
+      new THREE.MeshStandardMaterial({
+        color: 0xffd23f,
+        emissive: 0xffb703,
+        emissiveIntensity: 0.5,
+      }),
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(0, 0.05, 0);
+    playerModel.add(ring);
 
     // Passers-by: the same figure cloned about the street, each with its own idle
     const idleClip = gltf.animations.find((animation) => animation.name === "Idle");
@@ -473,6 +544,12 @@ function buildStreet(
     // A small nod from the shopkeeper while he greets you
     if (keeperModel) {
       keeperModel.position.y = Math.sin(time * 1.6) * 0.02;
+    }
+
+    // The marker over your head bobs, so you are easy to find
+    if (playerMarker) {
+      playerMarker.position.y = 2.35 + Math.sin(time * 3) * 0.08;
+      playerMarker.rotation.y = time * 1.4;
     }
 
     // The walkers pace up and down the pavement
