@@ -3,6 +3,9 @@ import { ArrowLeft, Check, MapPin } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { LanguageStreet, type StreetPhrase } from "@/components/language3d/LanguageStreet";
+import { cropFor } from "@/data/crops";
+import { dishesForPlace } from "@/data/dishes";
+import { dishImage } from "@/data/dish-images";
 import { PLACES, type Place } from "@/data/places";
 import { phrasebookFor } from "@/data/phrasebooks";
 import { stampFor } from "@/data/stamps";
@@ -104,27 +107,49 @@ export function LanguageSection({
                   setSelected(item.id);
                   setPicking(false);
                 }}
-                className={`rounded-xl border p-4 text-left transition-colors hover:border-primary ${
+                className={`overflow-hidden rounded-xl border text-left transition-colors hover:border-primary ${
                   isCurrent ? "border-primary bg-primary/5" : ""
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-display text-lg leading-tight">{item.name}</p>
-                    <p className="text-sm text-muted-foreground">{item.skills.language.title}</p>
+                {(() => {
+                  const photo = dishesForPlace(item.id)
+                    .map((dish) => dishImage(dish.id))
+                    .find(Boolean);
+                  const crop = cropFor(item.id);
+                  return photo ? (
+                    <img
+                      src={photo}
+                      alt={`A dish of ${item.name}`}
+                      className="h-28 w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-28 flex-col justify-end bg-gradient-to-b from-primary/15 to-primary/5 p-3">
+                      <p className="font-display text-xl leading-tight">{city?.monument}</p>
+                      <p className="text-xs text-muted-foreground">{crop.name} country</p>
+                    </div>
+                  );
+                })()}
+
+                <div className="p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-display text-lg leading-tight">{item.name}</p>
+                      <p className="text-sm text-muted-foreground">{item.skills.language.title}</p>
+                    </div>
+                    {saved.missions > 0 ? <Check className="size-4 text-success" /> : null}
                   </div>
-                  {saved.missions > 0 ? <Check className="size-4 text-success" /> : null}
+                  <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                    <MapPin className="size-3" />
+                    {city ? `${city.at} · ${city.monument}` : item.name}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {cropFor(item.id).name} · {item.skills.dance.title} · {saved.words} words ·{" "}
+                    {saved.missions} missions
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-primary">
+                    {isCurrent ? "Continue" : saved.missions > 0 ? "Practise again" : "Start"} →
+                  </p>
                 </div>
-                <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="size-3" />
-                  {city ? `${city.at} · ${city.monument}` : item.name}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {saved.words} words · {saved.missions} missions
-                </p>
-                <p className="mt-3 text-sm font-medium text-primary">
-                  {isCurrent ? "Continue" : saved.missions > 0 ? "Practise again" : "Start"} →
-                </p>
               </button>
             );
           })}
