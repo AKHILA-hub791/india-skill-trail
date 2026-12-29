@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useBulbul } from "@/components/ListenButton";
 import { loadStreetGround, loadStreetModel, loadStreetSky } from "@/lib/three-assets";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { streetLook } from "@/data/streets";
 import type { SpeechLanguageCode } from "@/lib/bulbul";
 
@@ -64,7 +65,7 @@ export function LanguageStreet({
     if (!canvas) return;
     let api: { react: (good: boolean) => void; dispose: () => void };
     try {
-      api = buildStreet(canvas, placeId, placeName);
+      api = buildStreet(canvas, placeId);
     } catch {
       return;
     }
@@ -73,7 +74,7 @@ export function LanguageStreet({
       api.dispose();
       apiRef.current = null;
     };
-  }, [placeId, placeName]);
+  }, [placeId]);
 
   const choose = useCallback(
     (option: StreetPhrase) => {
@@ -171,34 +172,10 @@ export function LanguageStreet({
   );
 }
 
-/** A painted board with the state's name, hung over the shop. */
-function signTexture(name: string): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 160;
-  const context = canvas.getContext("2d");
-  if (context) {
-    context.fillStyle = "#7a2f1f";
-    context.fillRect(0, 0, 512, 160);
-    context.strokeStyle = "#f0d79a";
-    context.lineWidth = 6;
-    context.strokeRect(10, 10, 492, 140);
-    context.fillStyle = "#f6e7c8";
-    context.font = "bold 68px Georgia, 'Times New Roman', serif";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(name, 256, 84, 440);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
 /** The 3D street, built from the CC0 models in src/assets/street. */
 function buildStreet(
   canvas: HTMLCanvasElement,
   placeId: string,
-  placeName: string,
 ): {
   react: (good: boolean) => void;
   dispose: () => void;
@@ -281,16 +258,6 @@ function buildStreet(
       scene.add(kerb);
     }
   });
-
-  // The signboard over the shop, in the state's name
-  if (look.shop) {
-    const board = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.4, 1.35),
-      new THREE.MeshStandardMaterial({ map: signTexture(placeName), roughness: 0.85 }),
-    );
-    board.position.set(look.mirror ? -5.2 : 0, 4.1, -10.3);
-    scene.add(board);
-  }
 
   const side = look.mirror ? -1 : 1;
 
@@ -384,6 +351,13 @@ function buildStreet(
   let playerWave: THREE.AnimationAction | null = null;
   let keeperModel: THREE.Object3D | null = null;
   let playerModel: THREE.Object3D | null = null;
+  const walkers: {
+    person: THREE.Object3D;
+    from: number;
+    to: number;
+    speed: number;
+    phase: number;
+  }[] = [];
 
   function play(gltf: GLTF, clip: string): THREE.AnimationAction | null {
     const found = gltf.animations.find((animation) => animation.name === clip);
@@ -410,6 +384,49 @@ function buildStreet(
     playerIdle = play(gltf, "Idle");
     playerWave = play(gltf, "Interact") ?? play(gltf, "Wave");
     playerIdle?.play();
+
+    // Passers-by: the same figure cloned about the street, each with its own idle
+    const idleClip = gltf.animations.find((animation) => animation.name === "Idle");
+    const walkClip = gltf.animations.find((animation) => animation.name === "Walk");
+    const crowd: [number, number, number][] = [
+      [-3.4, -3.2, 0.5],
+      [3.6, -2.4, -0.8],
+      [-5.8, -0.4, 1.9],
+      [6.2, -1.6, -2.2],
+      [-2.2, -6.4, 0.2],
+    ];
+    crowd.forEach(([x, z, turn], index) => {
+      const person = skeletonClone(gltf.scene) as THREE.Object3D;
+      person.position.set(x, 0, z);
+      person.rotation.y = turn;
+      person.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (mesh.isMesh) {
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+        }
+      });
+      scene.add(person);
+
+      const walker = index % 2 === 1 && walkClip;
+      const clip = walker ? walkClip : idleClip;
+      if (!clip) return;
+      const mixer = new THREE.AnimationMixer(person);
+      mixers.push(mixer);
+      const action = mixer.clipAction(clip);
+      action.time = index * 0.4;
+      action.play();
+      if (walker) {
+        // The walkers pace up and down the pavement
+        walkers.push({
+          person,
+          from: x - 2.4,
+          to: x + 2.4,
+          speed: 0.35 + index * 0.05,
+          phase: index,
+        });
+      }
+    });
   });
 
   const clock = new THREE.Clock();
@@ -438,6 +455,14 @@ function buildStreet(
     // A small nod from the shopkeeper while he greets you
     if (keeperModel) {
       keeperModel.position.y = Math.sin(time * 1.6) * 0.02;
+    }
+
+    // The walkers pace up and down the pavement
+    for (const walker of walkers) {
+      const span = walker.to - walker.from;
+      const progress = (Math.sin(time * walker.speed + walker.phase) + 1) / 2;
+      walker.person.position.x = walker.from + span * progress;
+      walker.person.rotation.y = Math.cos(time * walker.speed + walker.phase) > 0 ? 1.5 : -1.5;
     }
 
     renderer.render(scene, camera);
