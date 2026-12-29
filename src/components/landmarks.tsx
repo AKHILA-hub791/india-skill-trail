@@ -211,12 +211,23 @@ const LANDMARKS: Record<string, string[]> = {
   ],
 };
 
-export function LandmarkIcon({ placeId, className }: { placeId: string; className?: string }) {
+export function LandmarkIcon({
+  placeId,
+  className,
+  size = 36,
+}: {
+  placeId: string;
+  className?: string;
+  /** Width and height in pixels — a nested SVG needs them, or it fills its parent. */
+  size?: number;
+}) {
   const paths = LANDMARKS[placeId];
   if (!paths) return null;
   return (
     <svg
       viewBox="0 0 48 48"
+      width={size}
+      height={size}
       className={className}
       fill="none"
       stroke="currentColor"

@@ -219,10 +219,8 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                     ) : (
                       <LandmarkIcon
                         placeId={place.id}
-                        className={cn(
-                          "size-9",
-                          status === "done" ? "text-success" : "text-[#8a3b12]",
-                        )}
+                        size={36}
+                        className={cn(status === "done" ? "text-success" : "text-[#8a3b12]")}
                       />
                     )}
                   </g>
