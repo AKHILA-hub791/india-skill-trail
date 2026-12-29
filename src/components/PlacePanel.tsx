@@ -402,6 +402,7 @@ function LessonView({
         <>
           {languageLesson && streetPhrases.length >= 3 ? (
             <LanguageStreet
+              placeId={placeId}
               placeName={placeName}
               phrases={streetPhrases}
               languageCode={phraseLanguage}

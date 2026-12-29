@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useBulbul } from "@/components/ListenButton";
 import { loadStreetGround, loadStreetModel, loadStreetSky } from "@/lib/three-assets";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { streetLook } from "@/data/streets";
 import type { SpeechLanguageCode } from "@/lib/bulbul";
 
 /**
@@ -36,11 +37,13 @@ export function buildRounds(phrases: StreetPhrase[]): Round[] {
 }
 
 export function LanguageStreet({
+  placeId,
   placeName,
   phrases,
   languageCode,
   onCorrect,
 }: {
+  placeId: string;
   placeName: string;
   phrases: StreetPhrase[];
   languageCode: SpeechLanguageCode;
@@ -61,7 +64,7 @@ export function LanguageStreet({
     if (!canvas) return;
     let api: { react: (good: boolean) => void; dispose: () => void };
     try {
-      api = buildStreet(canvas);
+      api = buildStreet(canvas, placeId);
     } catch {
       return;
     }
@@ -70,7 +73,7 @@ export function LanguageStreet({
       api.dispose();
       apiRef.current = null;
     };
-  }, []);
+  }, [placeId]);
 
   const choose = useCallback(
     (option: StreetPhrase) => {
@@ -169,10 +172,23 @@ export function LanguageStreet({
 }
 
 /** The 3D street, built from the CC0 models in src/assets/street. */
-function buildStreet(canvas: HTMLCanvasElement): {
+function buildStreet(
+  canvas: HTMLCanvasElement,
+  placeId: string,
+): {
   react: (good: boolean) => void;
   dispose: () => void;
 } {
+  const look = streetLook(placeId);
+
+  /** A small seeded random, so each state's street is laid out the same way each time. */
+  let seed = 0;
+  for (const char of placeId) seed = (seed * 31 + char.charCodeAt(0)) % 100000;
+  const random = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -180,7 +196,7 @@ function buildStreet(canvas: HTMLCanvasElement): {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xcfe6f2, 40, 120);
+  scene.fog = new THREE.Fog(look.fog, 40, 120);
 
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400);
   camera.position.set(0, 3.2, 8.4);
@@ -205,11 +221,24 @@ function buildStreet(canvas: HTMLCanvasElement): {
     scene.backgroundIntensity = 0.9;
   });
 
-  // Grass on the verges, the road tiles across the middle
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), loadStreetGround("grass", 20));
+  // The ground: leafy grass in the plains and hills, sand on the coast and in the desert
+  const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    loadStreetGround(look.ground, 20),
+  );
   grass.rotation.x = -Math.PI / 2;
   grass.receiveShadow = true;
   scene.add(grass);
+
+  if (look.water) {
+    const sea = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 60),
+      new THREE.MeshStandardMaterial({ color: 0x3f86a8, roughness: 0.15, metalness: 0.3 }),
+    );
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.set(0, -0.05, -40);
+    scene.add(sea);
+  }
 
   loadStreetModel("road-tile", (gltf) => {
     for (let tile = -2; tile <= 2; tile += 1) {
@@ -228,81 +257,84 @@ function buildStreet(canvas: HTMLCanvasElement): {
   });
 
   // The shop and the stall
-  loadStreetModel("shopfront", (gltf) => {
-    const shop = gltf.scene;
-    shop.position.set(0, 0, -11.5);
-    shop.rotation.y = Math.PI;
-    shop.scale.setScalar(1.15);
-    scene.add(shop);
-  });
+  if (look.shop) {
+    loadStreetModel("shopfront", (gltf) => {
+      const shop = gltf.scene;
+      shop.position.set(0, 0, -11.5);
+      shop.rotation.y = Math.PI;
+      shop.scale.setScalar(1.15);
+      scene.add(shop);
+    });
+  }
 
-  loadStreetModel("market-stall", (gltf) => {
-    const stall = gltf.scene;
-    stall.position.set(-4.6, 0, -7.6);
-    stall.rotation.y = 0.35;
-    scene.add(stall);
-  });
+  if (look.stall) {
+    loadStreetModel("market-stall", (gltf) => {
+      const stall = gltf.scene;
+      stall.position.set(-4.6, 0, -7.6);
+      stall.rotation.y = 0.35;
+      scene.add(stall);
+    });
+  }
 
   // A parked rickshaw and a scooter
-  loadStreetModel("auto-rickshaw", (gltf) => {
-    const rickshaw = gltf.scene;
-    rickshaw.position.set(-5.4, 0, 1.4);
-    rickshaw.rotation.y = 0.5;
-    scene.add(rickshaw);
-  });
+  if (look.rickshaw) {
+    loadStreetModel("auto-rickshaw", (gltf) => {
+      const rickshaw = gltf.scene;
+      rickshaw.position.set(-5.4, 0, 1.4);
+      rickshaw.rotation.y = 0.5;
+      scene.add(rickshaw);
+    });
+  }
 
-  loadStreetModel("scooter", (gltf) => {
-    const scooter = gltf.scene;
-    scooter.position.set(5.4, 0, 0.4);
-    scooter.rotation.y = -0.7;
-    scene.add(scooter);
-  });
+  if (look.scooter) {
+    loadStreetModel("scooter", (gltf) => {
+      const scooter = gltf.scene;
+      scooter.position.set(5.4, 0, 0.4);
+      scooter.rotation.y = -0.7;
+      scene.add(scooter);
+    });
+  }
 
-  loadStreetModel("bench", (gltf) => {
-    const seat = gltf.scene;
-    seat.position.set(4.2, 0, -3.4);
-    seat.rotation.y = -0.3;
-    scene.add(seat);
-  });
+  if (look.bench) {
+    loadStreetModel("bench", (gltf) => {
+      const seat = gltf.scene;
+      seat.position.set(4.2, 0, -3.4);
+      seat.rotation.y = -0.3;
+      scene.add(seat);
+    });
+  }
 
-  // Lamps, trees and bushes along the kerb
-  loadStreetModel("street-lamp", (gltf) => {
-    for (const x of [-7.4, 7.4]) {
-      const lamp = gltf.scene.clone(true);
-      lamp.position.set(x, 0, -2.2);
-      scene.add(lamp);
-    }
-  });
+  // Lamps, trees and bushes along the kerb, laid out per state
+  if (look.lamps) {
+    loadStreetModel("street-lamp", (gltf) => {
+      for (const x of [-7.4, 7.4]) {
+        const lamp = gltf.scene.clone(true);
+        lamp.position.set(x, 0, -2.2);
+        scene.add(lamp);
+      }
+    });
+  }
 
   loadStreetModel("tree", (gltf) => {
-    for (const [x, z, scale] of [
-      [-9.5, -4.5, 1.1],
-      [9.5, -4.5, 1.1],
-      [-10.5, -9, 1.3],
-      [10.5, -9, 1.3],
-      [3.4, -9.4, 1],
-    ] as [number, number, number][]) {
+    for (let tree = 0; tree < look.trees; tree += 1) {
       const planting = gltf.scene.clone(true);
+      const side = tree % 2 === 0 ? -1 : 1;
+      const x = side * (6.5 + random() * 7);
+      const z = -2 - random() * 14;
       planting.position.set(x, 0, z);
-      planting.scale.setScalar(scale);
-      planting.rotation.y = x * 0.7;
+      planting.scale.setScalar(0.9 + random() * 0.5);
+      planting.rotation.y = random() * Math.PI * 2;
       scene.add(planting);
     }
   });
 
   loadStreetModel("bush", (gltf) => {
-    for (const [x, z] of [
-      [-6.4, -5.2],
-      [6.4, -5.2],
-      [-2.4, -5.6],
-      [2.6, -5.6],
-      [-8.6, 0.4],
-      [8.6, -1.2],
-    ] as [number, number][]) {
-      const shrub = gltf.scene.clone(true);
-      shrub.position.set(x, 0, z);
-      shrub.rotation.y = x;
-      scene.add(shrub);
+    for (let shrub = 0; shrub < look.bushes; shrub += 1) {
+      const plant = gltf.scene.clone(true);
+      plant.position.set((random() - 0.5) * 18, 0, -1 - random() * 9);
+      plant.rotation.y = random() * Math.PI * 2;
+      plant.scale.setScalar(0.8 + random() * 0.5);
+      scene.add(plant);
     }
   });
 
