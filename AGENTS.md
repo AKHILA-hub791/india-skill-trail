@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - Lesson content lives in `src/data/places.ts` and unlock rules in `src/lib/progress.ts` (pure, tested in `src/test/`); components only render them. Why: adding a place or changing a rule never touches UI code.
 - `src/data/india-map.json` is pre-projected SVG path data (official state boundaries); pin positions for places are stored in it, in the same coordinate space. Why: no map library or projection runs in the browser.
+- The 3D games are built on three.js with the `3d-game` skill. Before any change to a 3D scene, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
