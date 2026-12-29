@@ -6,9 +6,6 @@ import { Minus, Plus, Maximize } from "lucide-react";
 
 import mapData from "@/data/india-map.json";
 import { PLACES } from "@/data/places";
-import { LandmarkIcon } from "@/components/landmarks";
-import { landmarkPhoto } from "@/data/landmark-photos";
-import { stampFor } from "@/data/stamps";
 import type { PlaceStatus } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -127,17 +124,13 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
             if (!point) return null;
             const isCurrent = index === currentIndex && status !== "done";
             const labelLeft = pins[place.id]?.label === "left";
-            const stamp = stampFor(place.id);
-            const photo = landmarkPhoto(place.id);
             return (
               <g
                 key={place.id}
                 transform={`translate(${point.x} ${point.y})`}
                 role="button"
                 tabIndex={0}
-                aria-label={`Level ${index + 1}: ${place.name}${stamp ? `, ${stamp.monument}` : ""}${
-                  status === "done" ? " (complete)" : ""
-                }`}
+                aria-label={`Level ${index + 1}: ${place.name}${status === "done" ? " (complete)" : ""}`}
                 className="group cursor-pointer outline-hidden"
                 onClick={() => onSelect(index)}
                 onKeyDown={(event) => {
@@ -184,47 +177,6 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                 >
                   {place.name}
                 </text>
-                {stamp && (
-                  <g
-                    transform={`translate(${labelLeft ? -19 - 36 : 19} 4)`}
-                    className="pointer-events-none origin-center transition-transform group-hover:scale-110"
-                  >
-                    <title>
-                      {stamp.monument}, {stamp.at}
-                    </title>
-                    {photo ? (
-                      <>
-                        <clipPath id={`landmark-${place.id}`}>
-                          <circle cx={18} cy={18} r={17} />
-                        </clipPath>
-                        <image
-                          href={photo}
-                          x={0}
-                          y={0}
-                          width={36}
-                          height={36}
-                          clipPath={`url(#landmark-${place.id})`}
-                          preserveAspectRatio="xMidYMid slice"
-                        />
-                        <circle
-                          cx={18}
-                          cy={18}
-                          r={16.5}
-                          className={cn(
-                            "fill-none stroke-2",
-                            status === "done" ? "stroke-success" : "stroke-primary/70",
-                          )}
-                        />
-                      </>
-                    ) : (
-                      <LandmarkIcon
-                        placeId={place.id}
-                        size={36}
-                        className={cn(status === "done" ? "text-success" : "text-[#8a3b12]")}
-                      />
-                    )}
-                  </g>
-                )}
               </g>
             );
           })}
