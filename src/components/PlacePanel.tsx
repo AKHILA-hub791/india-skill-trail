@@ -18,6 +18,7 @@ import { CookingSection } from "@/components/cooking3d/CookingSection";
 import { FarmGame } from "@/components/farm3d/FarmGame";
 import { ThodaGame } from "@/components/archery3d/ThodaGame";
 import { GuideTip } from "@/components/GuideTip";
+import { LanguageStreet } from "@/components/language3d/LanguageStreet";
 import { LibraryGame } from "@/components/library3d/LibraryGame";
 import { FightGame } from "@/components/fighting3d/FightGame";
 import { Button } from "@/components/ui/button";
@@ -210,6 +211,7 @@ export function PlacePanel({
             <LessonView
               key={`${place.id}-${active}`}
               placeId={place.id}
+              placeName={place.name}
               lesson={lessonFor(place, active)}
               guideTip={guideTipFor(place, active)}
               pointsLabel={skillMeta(place, active).pointsLabel}
@@ -283,6 +285,7 @@ function endSentence(text: string): string {
 
 function LessonView({
   placeId,
+  placeName,
   lesson,
   guideTip,
   pointsLabel,
@@ -298,6 +301,7 @@ function LessonView({
   onCorrect,
 }: {
   placeId: string;
+  placeName: string;
   lesson: Lesson;
   /** What the guide says at the top of this skill. */
   guideTip: string;
@@ -323,6 +327,17 @@ function LessonView({
   const [wrong, setWrong] = useState<number[]>([]);
   const bulbul = useBulbul();
   const phraseLanguage = phrasebookLanguage(placeId);
+
+  // The phrases the language street uses: the phrasebook when there is one,
+  // otherwise the short list from the lesson ("Namaskaram — Hello").
+  const streetPhrases = phrasebook
+    ? phrasebook.flatMap((group) => group.phrases)
+    : lesson.points
+        .map((point) => {
+          const [phrase = point, ...rest] = point.split(" — ");
+          return { phrase: phrase.trim(), meaning: rest.join(" — ").trim() || phrase.trim() };
+        })
+        .filter((item) => item.phrase.length > 0 && item.meaning.length > 0);
 
   // Sarvam Prism (Token Factory) picks the answer it is most sure of
   const [prism, setPrism] = useState<{ index: number; probability: number } | null>(null);
@@ -385,6 +400,15 @@ function LessonView({
         <FightGame art={lesson.title} onCorrect={onCorrect} />
       ) : (
         <>
+          {languageLesson && streetPhrases.length >= 3 ? (
+            <LanguageStreet
+              placeName={placeName}
+              phrases={streetPhrases}
+              languageCode={phraseLanguage}
+              onCorrect={onCorrect}
+            />
+          ) : null}
+
           {phrasebook ? (
             <div className="space-y-5">
               <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
