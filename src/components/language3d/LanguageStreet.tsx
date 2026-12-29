@@ -64,7 +64,7 @@ export function LanguageStreet({
     if (!canvas) return;
     let api: { react: (good: boolean) => void; dispose: () => void };
     try {
-      api = buildStreet(canvas, placeId);
+      api = buildStreet(canvas, placeId, placeName);
     } catch {
       return;
     }
@@ -73,7 +73,7 @@ export function LanguageStreet({
       api.dispose();
       apiRef.current = null;
     };
-  }, [placeId]);
+  }, [placeId, placeName]);
 
   const choose = useCallback(
     (option: StreetPhrase) => {
@@ -171,10 +171,34 @@ export function LanguageStreet({
   );
 }
 
+/** A painted board with the state's name, hung over the shop. */
+function signTexture(name: string): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 160;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = "#7a2f1f";
+    context.fillRect(0, 0, 512, 160);
+    context.strokeStyle = "#f0d79a";
+    context.lineWidth = 6;
+    context.strokeRect(10, 10, 492, 140);
+    context.fillStyle = "#f6e7c8";
+    context.font = "bold 68px Georgia, 'Times New Roman', serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(name, 256, 84, 440);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 /** The 3D street, built from the CC0 models in src/assets/street. */
 function buildStreet(
   canvas: HTMLCanvasElement,
   placeId: string,
+  placeName: string,
 ): {
   react: (good: boolean) => void;
   dispose: () => void;
@@ -203,7 +227,9 @@ function buildStreet(
   camera.lookAt(0, 1.4, -4);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7a55, 0.7));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.4);
+  renderer.toneMappingExposure = 0.75 + look.sunPower * 0.14;
+
+  const sun = new THREE.DirectionalLight(0xfff1d6, look.sunPower);
   sun.position.set(-8, 14, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -256,11 +282,23 @@ function buildStreet(
     }
   });
 
+  // The signboard over the shop, in the state's name
+  if (look.shop) {
+    const board = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 1.35),
+      new THREE.MeshStandardMaterial({ map: signTexture(placeName), roughness: 0.85 }),
+    );
+    board.position.set(look.mirror ? -5.2 : 0, 4.1, -10.3);
+    scene.add(board);
+  }
+
+  const side = look.mirror ? -1 : 1;
+
   // The shop and the stall
   if (look.shop) {
     loadStreetModel("shopfront", (gltf) => {
       const shop = gltf.scene;
-      shop.position.set(0, 0, -11.5);
+      shop.position.set(side * 1.4, 0, -11.5);
       shop.rotation.y = Math.PI;
       shop.scale.setScalar(1.15);
       scene.add(shop);
@@ -270,7 +308,7 @@ function buildStreet(
   if (look.stall) {
     loadStreetModel("market-stall", (gltf) => {
       const stall = gltf.scene;
-      stall.position.set(-4.6, 0, -7.6);
+      stall.position.set(side * -4.6, 0, -7.6);
       stall.rotation.y = 0.35;
       scene.add(stall);
     });
@@ -280,7 +318,7 @@ function buildStreet(
   if (look.rickshaw) {
     loadStreetModel("auto-rickshaw", (gltf) => {
       const rickshaw = gltf.scene;
-      rickshaw.position.set(-5.4, 0, 1.4);
+      rickshaw.position.set(side * -5.4, 0, 1.4);
       rickshaw.rotation.y = 0.5;
       scene.add(rickshaw);
     });
@@ -289,7 +327,7 @@ function buildStreet(
   if (look.scooter) {
     loadStreetModel("scooter", (gltf) => {
       const scooter = gltf.scene;
-      scooter.position.set(5.4, 0, 0.4);
+      scooter.position.set(side * 5.4, 0, 0.4);
       scooter.rotation.y = -0.7;
       scene.add(scooter);
     });
@@ -298,7 +336,7 @@ function buildStreet(
   if (look.bench) {
     loadStreetModel("bench", (gltf) => {
       const seat = gltf.scene;
-      seat.position.set(4.2, 0, -3.4);
+      seat.position.set(side * 4.2, 0, -3.4);
       seat.rotation.y = -0.3;
       scene.add(seat);
     });

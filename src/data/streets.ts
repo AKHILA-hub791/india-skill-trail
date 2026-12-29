@@ -19,6 +19,11 @@ export type StreetLook = {
   bushes: number;
   /** Fog colour, as a hex number. */
   fog: number;
+  /** Sky tint multiplied over the HDRI, and how bright the sun is. */
+  skyTint: number;
+  sunPower: number;
+  /** The shop on the left of the street instead of the middle. */
+  mirror: boolean;
 };
 
 const look = (over: Partial<StreetLook>): StreetLook => ({
@@ -33,17 +38,52 @@ const look = (over: Partial<StreetLook>): StreetLook => ({
   trees: 5,
   bushes: 6,
   fog: 0xcfe6f2,
+  skyTint: 0xffffff,
+  sunPower: 2.4,
+  mirror: false,
   ...over,
 });
 
-const COAST = look({ ground: "sand", water: true, scooter: false, fog: 0xd6ecf5 });
-const HILLS = look({ trees: 9, bushes: 8, rickshaw: false, fog: 0xd7e6dc });
-const DESERT = look({ ground: "sand", bushes: 2, trees: 2, scooter: false, fog: 0xf0e3c8 });
+const COAST = look({
+  ground: "sand",
+  water: true,
+  scooter: false,
+  fog: 0xd6ecf5,
+  skyTint: 0xdff2ff,
+  sunPower: 2.8,
+});
+const HILLS = look({
+  trees: 9,
+  bushes: 8,
+  rickshaw: false,
+  fog: 0xc9dcd6,
+  skyTint: 0xe4f0ff,
+  sunPower: 2.1,
+  mirror: true,
+});
+const DESERT = look({
+  ground: "sand",
+  bushes: 2,
+  trees: 2,
+  scooter: false,
+  fog: 0xf2e2bf,
+  skyTint: 0xffe9c2,
+  sunPower: 3.1,
+});
 const PLAINS = look({ trees: 4, bushes: 4 });
-const FOREST = look({ trees: 10, bushes: 9, rickshaw: false, scooter: false, fog: 0xd2e4d4 });
+const FOREST = look({
+  trees: 10,
+  bushes: 9,
+  rickshaw: false,
+  scooter: false,
+  fog: 0xc4dcc6,
+  skyTint: 0xdcf0dc,
+  sunPower: 1.9,
+  mirror: true,
+});
 
 export const STREETS: Record<string, StreetLook> = {
-  kashmir: HILLS,
+  kashmir: look({ ...HILLS, skyTint: 0xe8f2ff, fog: 0xdbe7f5, sunPower: 1.7 }),
   "himachal-pradesh": HILLS,
   punjab: PLAINS,
   haryana: PLAINS,
@@ -58,20 +98,20 @@ export const STREETS: Record<string, StreetLook> = {
   manipur: FOREST,
   mizoram: FOREST,
   tripura: FOREST,
-  meghalaya: FOREST,
+  meghalaya: look({ ...FOREST, fog: 0xbcd3cf, sunPower: 1.6 }),
   jharkhand: PLAINS,
   odisha: COAST,
   chhattisgarh: FOREST,
   "andhra-pradesh": COAST,
   "tamil-nadu": COAST,
-  kerala: COAST,
+  kerala: look({ ...COAST, skyTint: 0xd6f5ee, fog: 0xcdeee6, sunPower: 3 }),
   karnataka: look({ trees: 6, bushes: 6 }),
-  goa: COAST,
+  goa: look({ ...COAST, skyTint: 0xffe6d6, fog: 0xf0dfd2, sunPower: 2.2 }),
   telangana: look({ trees: 3, bushes: 3, rickshaw: true }),
   maharashtra: look({ trees: 3, bushes: 4 }),
   "madhya-pradesh": FOREST,
   gujarat: DESERT,
-  rajasthan: DESERT,
+  rajasthan: look({ ...DESERT, skyTint: 0xffdfae, sunPower: 3.4 }),
 };
 
 export function streetLook(placeId: string): StreetLook {
