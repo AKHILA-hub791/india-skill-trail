@@ -6,6 +6,8 @@ import { Minus, Plus, Maximize } from "lucide-react";
 
 import mapData from "@/data/india-map.json";
 import { PLACES } from "@/data/places";
+import { LandmarkIcon } from "@/components/landmarks";
+import { landmarkPhoto } from "@/data/landmark-photos";
 import { stampFor } from "@/data/stamps";
 import type { PlaceStatus } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -126,6 +128,7 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
             const isCurrent = index === currentIndex && status !== "done";
             const labelLeft = pins[place.id]?.label === "left";
             const stamp = stampFor(place.id);
+            const photo = landmarkPhoto(place.id);
             return (
               <g
                 key={place.id}
@@ -183,29 +186,45 @@ export function IndiaMap({ statuses, currentIndex, onSelect }: Props) {
                 </text>
                 {stamp && (
                   <g
-                    transform={`translate(${labelLeft ? -19 - stamp.monument.length * 5.4 : 19} 11)`}
-                    className="pointer-events-none"
+                    transform={`translate(${labelLeft ? -19 - 36 : 19} 4)`}
+                    className="pointer-events-none origin-center transition-transform group-hover:scale-110"
                   >
-                    <path
-                      d="M0 8.5h11M1.4 8.5V4.4h8.2v4.1M5.5 0 9.6 4.4H1.4z"
-                      className={cn(
-                        "fill-none",
-                        status === "done" ? "stroke-success" : "stroke-muted-foreground",
-                      )}
-                      strokeWidth={1}
-                      strokeLinejoin="round"
-                    />
-                    <text
-                      x={labelLeft ? -14 : 14}
-                      y={8.5}
-                      textAnchor={labelLeft ? "end" : "start"}
-                      className={cn(
-                        "map-label text-[10px]",
-                        status === "done" ? "fill-success" : "fill-muted-foreground",
-                      )}
-                    >
-                      {stamp.monument}
-                    </text>
+                    <title>
+                      {stamp.monument}, {stamp.at}
+                    </title>
+                    {photo ? (
+                      <>
+                        <clipPath id={`landmark-${place.id}`}>
+                          <circle cx={18} cy={18} r={17} />
+                        </clipPath>
+                        <image
+                          href={photo}
+                          x={0}
+                          y={0}
+                          width={36}
+                          height={36}
+                          clipPath={`url(#landmark-${place.id})`}
+                          preserveAspectRatio="xMidYMid slice"
+                        />
+                        <circle
+                          cx={18}
+                          cy={18}
+                          r={16.5}
+                          className={cn(
+                            "fill-none stroke-2",
+                            status === "done" ? "stroke-success" : "stroke-primary/70",
+                          )}
+                        />
+                      </>
+                    ) : (
+                      <LandmarkIcon
+                        placeId={place.id}
+                        className={cn(
+                          "size-9",
+                          status === "done" ? "text-success" : "text-[#8a3b12]",
+                        )}
+                      />
+                    )}
                   </g>
                 )}
               </g>
